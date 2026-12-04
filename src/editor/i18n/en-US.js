@@ -148,6 +148,9 @@ export default {
     entriesCount: '{n} entries',
     ungroup: 'Dissolve group',
     addEntry: 'Add an entry…',
+    importConversation: 'Import conversation',
+    importConversationTooltip:
+      'Paste a plain-text transcript (Name: message). Creates SMS or Pixly DM entries — unknown contacts are added automatically.',
     notAdjacent: 'These entries need to be adjacent to form a group — reorder them first.',
     newGroup: 'New group',
     group: 'Group',
@@ -213,6 +216,20 @@ export default {
         help: 'Shows nothing — just waits a chosen duration before continuing.',
       },
     },
+  },
+
+  importConversation: {
+    title: 'Import conversation',
+    hint: 'One message per line as “Name: text”. Player lines use Me / Player / You. Unknown names become new contacts (default blue color, no avatar).',
+    pasteLabel: 'Transcript',
+    pastePlaceholder: 'Ally: Hey, are you free later?\nPlayer: Yeah, what time?\nAlly: Around three.',
+    modeSms: 'SMS',
+    modeDm: 'Pixly DM',
+    import: 'Import',
+    emptyPaste: 'No message lines found — use “Name: text” per line.',
+    needNpc: 'Need at least one non-player speaker so the conversation has a contact.',
+    success: 'Imported {n} timeline entries.',
+    successWithContacts: 'Imported {n} timeline entries and created {c} contact(s).',
   },
 
   timelineEntryCard: {

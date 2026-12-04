@@ -184,32 +184,48 @@
       />
     </template>
 
-    <q-select
-      dense
-      outlined
-      class="add-select"
-      :label="t('timelineEditor.addEntry')"
-      emit-value
-      map-options
-      :options="TYPE_OPTIONS"
-      :model-value="null"
-      @update:model-value="addEntry"
-    >
-      <template #prepend>
-        <q-icon name="add" size="18px" />
-      </template>
-      <template #option="scope">
-        <q-item v-bind="scope.itemProps">
-          <q-item-section avatar>
-            <q-icon :name="iconFor(scope.opt.value)" size="18px" />
-          </q-item-section>
-          <q-item-section>
-            <q-item-label>{{ scope.opt.label }}</q-item-label>
-            <q-item-label caption>{{ helpFor(scope.opt.value) }}</q-item-label>
-          </q-item-section>
-        </q-item>
-      </template>
-    </q-select>
+    <div class="add-row">
+      <q-select
+        dense
+        outlined
+        class="add-select"
+        :label="t('timelineEditor.addEntry')"
+        emit-value
+        map-options
+        :options="TYPE_OPTIONS"
+        :model-value="null"
+        @update:model-value="addEntry"
+      >
+        <template #prepend>
+          <q-icon name="add" size="18px" />
+        </template>
+        <template #option="scope">
+          <q-item v-bind="scope.itemProps">
+            <q-item-section avatar>
+              <q-icon :name="iconFor(scope.opt.value)" size="18px" />
+            </q-item-section>
+            <q-item-section>
+              <q-item-label>{{ scope.opt.label }}</q-item-label>
+              <q-item-label caption>{{ helpFor(scope.opt.value) }}</q-item-label>
+            </q-item-section>
+          </q-item>
+        </template>
+      </q-select>
+      <q-btn
+        dense
+        flat
+        no-caps
+        icon="upload_file"
+        :label="t('timelineEditor.importConversation')"
+        color="primary"
+        class="import-btn"
+        @click="importOpen = true"
+      >
+        <q-tooltip>{{ t('timelineEditor.importConversationTooltip') }}</q-tooltip>
+      </q-btn>
+    </div>
+
+    <ImportConversationDialog v-model="importOpen" @imported="appendImported" />
   </div>
 </template>
 
@@ -238,6 +254,7 @@ import InteractionEntryForm from '@/editor/components/entries/InteractionEntryFo
 import HallucinationEntryForm from '@/editor/components/entries/HallucinationEntryForm.vue'
 import FakeTypingEntryForm from '@/editor/components/entries/FakeTypingEntryForm.vue'
 import PauseEntryForm from '@/editor/components/entries/PauseEntryForm.vue'
+import ImportConversationDialog from '@/editor/components/ImportConversationDialog.vue'
 import { useEditorI18n } from '@/editor/i18n'
 import { entryTypeLabel, entryTypeHelp } from '@/editor/i18n/sharedOverrides'
 
@@ -487,6 +504,15 @@ function addEntry(type) {
   const entry = defaultEntry(type)
   props.entries.push(entry)
   expandedSet.add(entry)
+}
+
+const importOpen = ref(false)
+
+function appendImported(entries) {
+  for (const entry of entries || []) {
+    props.entries.push(entry)
+    expandedSet.add(entry)
+  }
 }
 
 // Removing the last-but-one member of a group leaves a "group" of 1, which
@@ -887,8 +913,21 @@ function ungroup(block) {
   border-top: 1px solid var(--color-border);
 }
 
-.add-select {
+.add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
   margin-top: var(--space-2);
+}
+
+.add-select {
+  flex: 1 1 220px;
+  margin-top: 0;
+}
+
+.import-btn {
+  flex-shrink: 0;
 }
 
 .drop-line {

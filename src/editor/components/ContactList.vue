@@ -10,7 +10,7 @@
       @click="emit('update:modelValue', i)"
     >
       <div class="active-bar" />
-      <div class="swatch" :style="{ background: contact.color || '#999999' }" />
+      <div class="swatch" :style="{ background: contact.color || FALLBACK_CONTACT_COLOR }" />
       <div class="contact-info">
         <div class="contact-name" :title="contact.name || contact.id">{{ contact.name || contact.id }}</div>
         <div class="contact-id">{{ contact.id }}</div>
@@ -55,7 +55,14 @@
               <EmojiPickerBtn @pick="(e) => (newName = insertEmojiAtCaret(newNameInputRef, newName, e))" />
             </template>
           </q-input>
-          <q-input dense outlined :label="t('contactList.colorLabel')" placeholder="#4c8bf5" v-model="newColor" class="q-mt-sm" />
+          <q-input
+            dense
+            outlined
+            :label="t('contactList.colorLabel')"
+            :placeholder="DEFAULT_NEW_CONTACT_COLOR"
+            v-model="newColor"
+            class="q-mt-sm"
+          />
         </q-card-section>
         <q-card-actions align="right">
           <q-btn flat :label="t('common.cancel')" v-close-popup />
@@ -72,6 +79,11 @@ import { Dialog, Notify } from 'quasar'
 import { useStoryStore } from '@/engine/stores/story'
 import { findReferences } from '@/project/findReferences'
 import { serializeContacts } from '@/project/serializeChapter'
+import {
+  DEFAULT_NEW_CONTACT_COLOR,
+  FALLBACK_CONTACT_COLOR,
+  buildNewContact,
+} from '@/editor/utils/contactDefaults'
 import EmojiPickerBtn from '@/components/shared/EmojiPickerBtn.vue'
 import { insertEmojiAtCaret } from '@/components/shared/emojiInsert'
 import { useEditorI18n } from '@/editor/i18n'
@@ -86,7 +98,7 @@ const newDialog = ref(false)
 const newId = ref('')
 const newName = ref('')
 const newNameInputRef = ref(null)
-const newColor = ref('#4c8bf5')
+const newColor = ref(DEFAULT_NEW_CONTACT_COLOR)
 
 async function persist() {
   await window.storieAPI.saveContacts({ rootPath: story.project.rootPath, source: serializeContacts(contacts) })
@@ -120,11 +132,17 @@ function confirmDelete(contact) {
 async function createContact() {
   const id = newId.value.trim()
   if (!id || contacts.some((c) => c.id === id)) return
-  contacts.push({ id, name: newName.value.trim() || id, color: newColor.value || '#999999' })
+  contacts.push(
+    buildNewContact({
+      id,
+      name: newName.value.trim() || id,
+      color: newColor.value || FALLBACK_CONTACT_COLOR,
+    }),
+  )
   await persist()
   newId.value = ''
   newName.value = ''
-  newColor.value = '#4c8bf5'
+  newColor.value = DEFAULT_NEW_CONTACT_COLOR
   Notify.create({ type: 'positive', message: t('contactList.contactCreated') })
 }
 </script>
