@@ -263,6 +263,16 @@ export function extractTranslatableStrings(project) {
   for (const chapter of project.chapters || []) {
     const set = new Set()
     addChapterStrings(chapter.timeline, set)
+    // End-of-story Developer SMS (fill()'d like a normal message entry —
+    // see story.js deliverDeveloperEndingMessage) and the classic end-
+    // screen copy when that toggle is on. Title also feeds the Journal
+    // endings tab via translateStory(..., 'common'), but extracting it
+    // into the chapter bucket keeps the authored string discoverable
+    // next to the rest of that chapter's content.
+    const end = chapter.endScreen
+    if (end?.messageText) set.add(end.messageText)
+    if (end?.title) set.add(end.title)
+    if (end?.text) set.add(end.text)
     result[chapter.id] = [...set].sort()
   }
 

@@ -351,8 +351,15 @@ export function collectAssetPaths(project) {
       }
     })
   }
-  for (const chapter of project.chapters || [])
-    walkTimeline(chapter.timeline, chapter.title || chapter.id)
+  for (const chapter of project.chapters || []) {
+    const chapterLabel = chapter.title || chapter.id
+    walkTimeline(chapter.timeline, chapterLabel)
+    const end = chapter.endScreen
+    if (end) {
+      add(end.messageImage, `${chapterLabel} → end of story (message image)`)
+      add(end.image, `${chapterLabel} → end of story (end screen image)`)
+    }
+  }
 
   const seed = project.seed || {}
   for (const [contactId, entries] of Object.entries(seed.messages || {})) {

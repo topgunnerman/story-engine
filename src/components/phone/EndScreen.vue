@@ -24,10 +24,11 @@
 
 <script setup>
 // Shown over the whole ready-phase screen once advance() runs out of a
-// valid outgoing edge on the current chapter (see story.js's own comment on
-// activeEnding) — a definitive "the story ends here" takeover, same
-// full-coverage convention as HallucinationPlayer.vue (see its own z-index
-// comment), just higher (nothing should ever show through this one).
+// valid outgoing edge AND the chapter's endScreen.showEndGameScreen toggle
+// is on (see story.js's own comment on activeEnding). Default ending path
+// is a Developer SMS instead — this overlay is opt-in. Same full-coverage
+// convention as HallucinationPlayer.vue (see its own z-index comment),
+// just higher (nothing should ever show through this one).
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useStoryStore } from '@/engine/stores/story'
