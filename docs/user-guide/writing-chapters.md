@@ -78,6 +78,18 @@ adds an `Email` entry (an incoming email, with a free-text sender rather than a 
 These appear in the same "add entry" menu, grouped with everything else, and only show up if the
 app they belong to is enabled for your project (Game tab → Applications).
 
+### Importing a conversation
+
+Next to **Add an entry…** is **Import conversation**. Paste a plain-text transcript (`Name: message`
+per line — optional leading numbers are fine) and choose **SMS** or **Pixly DM**:
+
+- Non-player lines become incoming `message` (SMS) or `dm` (Pixly) entries.
+- `Me` / `Player` / `You` lines become single-option `choice` replies so playback still waits for
+  the player.
+- Speakers already in the Contacts tab are reused (match by id or name). Anyone else is created
+  automatically with the same defaults as **New contact** (slug id from the name, default blue
+  color, no avatar).
+
 ### Deletable messages
 
 A `message` or `dm` entry can have a delay after which its bubble collapses into a "message
