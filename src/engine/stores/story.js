@@ -119,14 +119,14 @@ function defaultState() {
     playerName: '', // set once via the first-boot setup wizard, empty = not onboarded yet
     playerColor: '', // picked in the same wizard, empty = fall back to project contact 'me' color
     locale: '', // picked in the same wizard (or later in Settings), empty = fall back to DEFAULT_LOCALE
-    soundEnabled: true, // Réglages > Sons et vibrations toggle
+    soundEnabled: true, // Settings > Sounds and vibration toggle
     soundVolume: 70, // 0-100, same row's volume slider
     musicVolume: 70, // 0-100, dedicated slider under the same screen — layered on top of soundVolume (see sound.js's playMusic), not a replacement for it, so a player who wants SFX loud but music quiet (or off) has that as its own control
     // Chapter ids of every ending (a chapter with no valid outgoing edge,
     // see advance()) reached at least once this playthrough — real
     // progress, persisted like visitedChapterIds. The Journal app's
     // "Fins" tab reads this against every ending chapter in the project to
-    // show a "X/Y débloquées" count without spoiling ones not yet reached
+    // show an "X/Y unlocked" count without spoiling ones not yet reached
     // (see App.vue's own comment on that tab).
     unlockedEndings: [],
     flags: {},
@@ -532,7 +532,7 @@ export const useStoryStore = defineStore('story', {
 
     // the Fil only shows posts from contacts the player follows (plus their
     // own) — a stranger's post is still reachable by visiting their profile
-    // directly (e.g. via Découvrir/Recherche), just not pushed into the Fil.
+    // directly (e.g. via Discover/Search), just not pushed into the Feed.
     visibleFeedPosts() {
       return this.feedPosts.filter((p) => p.author === 'me' || this.isFollowing(p.author))
     },
@@ -565,8 +565,8 @@ export const useStoryStore = defineStore('story', {
     // Reacts to an engine-emitted trigger (eventManager.js) by running
     // whichever authored entries in game.events matched it — reuses
     // checkConditions/applyEffects/runThen exactly as any built-in timeline
-    // entry would, per docs/roadmap-modular-apps-events.md §5 ("ne crée pas
-    // un deuxième système narratif"). `game.events[]` shape: { trigger,
+    // entry would, per docs/roadmap-modular-apps-events.md §5 ("does not create
+    // a second narrative system"). `game.events[]` shape: { trigger,
     // match?, requires?, effects?, then? } — `match` is an optional shallow
     // filter on the trigger's payload (see matchEvent.js).
     //
@@ -1739,7 +1739,7 @@ export const useStoryStore = defineStore('story', {
     },
 
     // --- social (Instagram-style) actions ----------------------------------
-    // player-authored post from the "Créer" flow — not timeline-driven, so it
+    // player-authored post from the "Create" flow — not timeline-driven, so it
     // isn't gated by `requires`/flags, it's a direct action the player took.
     addOwnPost({ image, caption, filter }) {
       this.feedPosts.unshift({

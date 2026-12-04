@@ -60,7 +60,7 @@
           </div>
         </div>
 
-        <!-- Étape 2 : projets trouvés dans le remote choisi -->
+        <!-- Step 2: projects found on the chosen remote -->
         <template v-else-if="pickedRemote">
           <div class="status-row">
             <q-btn dense flat round icon="arrow_back" size="sm" @click="backToRemotes" />
@@ -91,7 +91,7 @@
           </div>
         </template>
 
-        <!-- Étape 1 : choisir ou connecter un compte -->
+        <!-- Step 1: choose or connect an account -->
         <template v-else>
           <div class="status-row muted">
             <q-icon name="info" size="16px" />
@@ -181,9 +181,8 @@ function backToRemotes() {
   remoteProjects.value = []
 }
 
-// Racine conventionnelle des projets poussés — doit rester cohérente avec
-// PROJECTS_ROOT dans cloudSync.js et le remotePath par défaut de
-// useCloudSync.js.
+// Conventional root for pushed projects — must stay consistent with
+// PROJECTS_ROOT in cloudSync.js and useCloudSync.js's default remotePath.
 const PROJECTS_ROOT = 'stories-engine'
 
 let downloadTimer = null
@@ -208,9 +207,9 @@ function pollDownload(jobid) {
   })
 }
 
-// Choisir un dossier parent local (même dialogue que "Nouveau projet" — pas
-// d'emplacement par défaut imposé), réserver un dossier collision-checked
-// dedans, pull, puis charger + ouvrir comme un projet normal.
+// Pick a local parent folder (same dialog as "New project" — no imposed
+// default location), reserve a collision-checked folder inside it, pull,
+// then load + open like a normal project.
 async function loadCloudProject(name) {
   downloading.value = true
   downloadProgress.value = null

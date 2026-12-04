@@ -1,6 +1,6 @@
 <template>
-  <!-- Un seul compte cloud à la fois (retour utilisateur) — déconnecter
-       celui déjà présent est le seul moyen d'en changer, voir
+  <!-- One cloud account at a time (user feedback) — disconnect the one
+       already present is the only way to change it; see
        CloudSyncButton.vue confirmDisconnect. -->
   <div v-if="cloud.atConnectionLimit.value" class="status-row muted">
     <q-icon name="info" size="16px" />
@@ -75,12 +75,12 @@
             v-model="advancedName"
           />
 
-          <!-- Un provider OAuth (Drive/OneDrive/Dropbox/...) choisi ICI
-               plutôt que via son bouton rapide a 0 option requise — rclone
-               gère l'auth lui-même — donc ce bloc reste vide et le
-               formulaire est aussi simple que le bouton rapide (retour
-               utilisateur : avant ce fix, TOUTES les options du schéma
-               s'affichaient sans distinction requis/optionnel). -->
+          <!-- An OAuth provider (Drive/OneDrive/Dropbox/...) chosen HERE
+               rather than via its quick button has 0 required options —
+               rclone handles auth itself — so this block stays empty and
+               the form is as simple as the quick button (user feedback:
+               before this fix, ALL schema options appeared with no
+               required/optional distinction). -->
           <div v-for="opt in requiredOptions" :key="opt.Name" class="option-field">
             <q-toggle
               v-if="opt.Type === 'bool'"
@@ -91,11 +91,10 @@
               @update:model-value="(v) => (advancedOptions[opt.Name] = v)"
             />
             <q-input v-else dense outlined :label="opt.Name" v-model="advancedOptions[opt.Name]" />
-            <!-- Aide rclone en bloc à part, pas le :hint de Quasar — ce
-                 slot est prévu pour une ligne courte ; en mode dense un
-                 paragraphe entier (fréquent chez rclone) déborde
-                 visuellement sur le champ suivant au lieu de rester
-                 contenu dans sa propre hauteur. -->
+            <!-- rclone help as a separate block, not Quasar's :hint —
+                 that slot is meant for a short line; in dense mode a full
+                 paragraph (common with rclone) visually spills onto the
+                 next field instead of staying in its own height. -->
             <p v-if="opt.Help" class="option-help">{{ opt.Help }}</p>
           </div>
 
@@ -162,8 +161,8 @@ async function connectQuick(providerKey) {
   if (ok) emit('connected', name)
 }
 
-// Mode avancé — catalogue des 70+ providers rclone, chargé seulement à
-// l'ouverture du dialogue.
+// Advanced mode — catalog of the 70+ rclone providers, loaded only when
+// the dialog opens.
 const advancedOpen = ref(false)
 const providers = ref([])
 const filteredProviders = ref([])

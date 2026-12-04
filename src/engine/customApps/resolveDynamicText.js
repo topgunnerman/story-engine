@@ -6,7 +6,7 @@
 // bucket contact names/bios/group thread names already use (via
 // story.translateStory(text, 'common')) — same reasoning: none of it is
 // chapter-scoped. See extractTranslatableStrings.js's addBlockStrings for
-// what actually gets surfaced in the i18n editor's "Commun" tab.
+// what actually gets surfaced in the i18n editor's "Common" tab.
 //
 // Two token shapes:
 //   - `{flag:<key>}` — reads story.flags[key] directly. Flags are already

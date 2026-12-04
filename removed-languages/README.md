@@ -12,6 +12,7 @@ You can zip and download this folder, then delete it from the repo when you no l
 | `editor-ui/<locale>.js` | Editor UI dictionaries (`src/editor/i18n/<locale>.js`) |
 | `docs/` | French originals of docs rewritten in English |
 | `hardcoded-sources/` | Pre-change snapshots of files that had French outside locale catalogs |
+| `hardcoded-sources/comments/` | Snapshots before translating remaining French developer comments |
 | `MANIFEST.json` | Locale list, original paths, restore notes |
 
 ## Removed locales

@@ -1,6 +1,6 @@
 // Derives a two-stop CSS gradient from a single accent hex — used to
 // re-theme the phone's system-chrome screens (boot, setup wizard, lock
-// screen, slot picker, age gate, réglages) when a project sets
+// screen, slot picker, age gate, settings) when a project sets
 // game.accentColor, WITHOUT needing the author to pick two colors
 // themselves. The second stop is the same hue rotated forward and slightly
 // darkened, echoing the engine's own default duotone (violet #7b5cff ->

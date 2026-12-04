@@ -81,7 +81,7 @@ function filterFn(val, update) {
 }
 
 // Label + observed type/range for a flag key, e.g. "Confiance de Clara —
-// numérique, atteignable entre -2 et 12" — see collectFlags.js:
+// numeric, reachable between -2 and 12" — see collectFlags.js:
 // computeFlagRange() walks the whole story graph (choices/chapter edges)
 // to find the real highest/lowest reachable value, not just the raw
 // deltas typed one by one.

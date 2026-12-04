@@ -1,5 +1,5 @@
 // The scriptable "email" timeline entry type — an author can add this from
-// TimelineEditor.vue's "Ajouter une entrée…" picker exactly like any
+// TimelineEditor.vue's "Add an entry…" picker exactly like any
 // built-in type, with zero further engine edits. See
 // src/engine/apps/entryTypeRegistry.js for the full contract this
 // implements.

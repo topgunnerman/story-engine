@@ -2,7 +2,12 @@
   "removedAt": "2026-12-04",
   "sourceDefaultLocale": "fr-FR",
   "newDefaultLocale": "en-US",
-  "removedLocales": ["fr-FR", "es-ES", "de-DE", "it-IT"],
+  "removedLocales": [
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "it-IT"
+  ],
   "keptLocale": "en-US",
   "originalPaths": {
     "game-chrome": "src/i18n/<locale>/",
@@ -11,5 +16,7 @@
     "docs/ASSETS_LICENSES.fr.md": "ASSETS_LICENSES.md (French original)",
     "hardcoded-sources": "Pre-English snapshots of files whose user-facing strings were French outside locale catalogs"
   },
-  "restoreNotes": "To restore a locale: copy game-chrome/<locale> back under src/i18n/, copy editor-ui/<locale>.js back under src/editor/i18n/, re-add imports in src/i18n/index.js and src/editor/i18n/index.js, and re-add the locale to src/engine/i18n/locales.js SUPPORTED_LOCALES. Narrative project i18n buckets under a project's own i18n/ folder are author content and were not part of this engine export."
+  "restoreNotes": "To restore a locale: copy game-chrome/<locale> back under src/i18n/, copy editor-ui/<locale>.js back under src/editor/i18n/, re-add imports in src/i18n/index.js and src/editor/i18n/index.js, and re-add the locale to src/engine/i18n/locales.js SUPPORTED_LOCALES. Narrative project i18n buckets under a project's own i18n/ folder are author content and were not part of this engine export.",
+  "commentArchive": "hardcoded-sources/comments/",
+  "commentArchiveNote": "Pre-English snapshots of files whose remaining French was mostly developer comments/docs strings, translated in a follow-up commit."
 }

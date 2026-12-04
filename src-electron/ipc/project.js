@@ -452,7 +452,7 @@ export function registerProjectHandlers(mainWindow) {
     // avatar/post image/etc.) keeps the original single-filter behavior.
     // 'audio' (sound overrides, a `music` entry's track) restricts to audio
     // extensions the same way. 'any' (used by the Assets tab's general
-    // import) offers a médias preset plus an explicit "all files" entry —
+    // import) offers a media preset plus an explicit "all files" entry —
     // the OS dialog lets the user switch between filter entries, so this
     // isn't a hard restriction, just a convenient default.
     const filters =

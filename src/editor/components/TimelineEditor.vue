@@ -249,7 +249,7 @@ const { t } = useEditorI18n()
 // reading the same story data (see docs/phase2-plan.md).
 // `breadcrumb` — ancestry of {label, collapse} segments built by whichever
 // parent (a choice option's own TimelineEditor, ultimately) mounted THIS
-// instance nested inside its "Juste après" tab. Plain prop-drilling, not
+// instance nested inside its "Right after" tab. Plain prop-drilling, not
 // provide/inject (no precedent for that pattern in this codebase, and a
 // shared global "current path" would be ambiguous anyway — entries can be
 // expanded simultaneously, not an accordion, so there's no single current

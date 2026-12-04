@@ -34,7 +34,7 @@
         <q-toggle dense v-model="hideTranslated" :label="t('i18nBucketEditor.hideTranslated')" color="primary" />
       </div>
 
-      <!-- "commun" mixes contact names/bios, group names, and every seed
+      <!-- "common" mixes contact names/bios, group names, and every seed
            sub-type in one pile — grouped by origin here instead of one flat
            alphabetical list. Chapter buckets stay flat: everything in there
            already belongs to the one chapter you picked, a sub-grouping

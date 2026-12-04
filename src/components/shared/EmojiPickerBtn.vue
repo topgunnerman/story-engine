@@ -62,7 +62,7 @@ const recent = ref(loadRecentEmoji())
 const query = ref('')
 
 // Accent-insensitive on purpose — a user typing "coeur" should still find
-// keywords written as "cœur"/"coeur" interchangeably without having to
+// keywords written with or without accents interchangeably (e.g. "coeur") without having to
 // guess which spelling emojiList.js used.
 function normalize(s) {
   return s

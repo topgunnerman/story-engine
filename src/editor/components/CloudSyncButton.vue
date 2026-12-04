@@ -63,14 +63,14 @@ const statusIcon = computed(() => STATUS_ICON[cloud.status.value])
 const statusColor = computed(() => STATUS_COLOR[cloud.status.value])
 const statusTooltip = computed(() => t(STATUS_TOOLTIP_KEY[cloud.status.value]))
 
-// Timer vit tant que ce bouton est monté — c-à-d tant qu'un projet est
-// ouvert — pas tant qu'un dialogue est ouvert (il n'y en a plus ici).
-// Reprend la préférence persistée (localStorage) d'une session précédente.
+// Timer lives while this button is mounted — i.e. while a project is
+// open — not while a dialog is open (there isn't one here anymore).
+// Resumes the persisted preference (localStorage) from a previous session.
 //
 // checkRclone() ALSO has to happen here, not just in CloudSyncSettings.vue
-// (the Réglages panel) — that panel lives inside a q-dialog, which Quasar
+// (the Settings panel) — that panel lives inside a q-dialog, which Quasar
 // leaves unmounted until first opened. Before this fix, cloud.rcloneInstalled
-// stayed at its initial `null` until the author opened Réglages at least
+// stayed at its initial `null` until the author opened Settings at least
 // once, which left THIS button (bound to cloud.status, itself derived from
 // rcloneInstalled) permanently stuck on "checking" — always disabled, dead
 // on app start, exactly the "cloud autosave looks broken" report this fixes.

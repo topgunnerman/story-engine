@@ -55,7 +55,7 @@ export const VENDORED_NODE_MODULES = path.join(TEMPLATE_DIR, 'node_modules')
 // silently requiring pnpm + internet on the END USER's machine at build
 // time — and a failed/interrupted auto-install here doesn't make `quasar
 // build` exit non-zero, it just skips packaging, which is what used to
-// produce "le dossier packagé est introuvable" with no other clue why.
+// produce "the packaged folder was not found" with no other clue why.
 export const SRC_ELECTRON_NODE_MODULES = path.join(TEMPLATE_DIR, 'src-electron', 'node_modules')
 
 // Same reasoning as SRC_ELECTRON_NODE_MODULES, for the Android export
@@ -87,7 +87,7 @@ export function resolveQuasarCli(tmpDir) {
 // packaging, which genuinely is invoked from a real Electron context and
 // is expected to look "packaged") silently stopped right after extracting
 // the target Electron zip, no error, exit code 0, which is exactly what
-// produced "le dossier packagé est introuvable" with zero further clue. A
+// produced "the packaged folder was not found" with zero further clue. A
 // real node binary has neither global set, and the exact same pipeline
 // completes normally under it — confirmed end to end against a real
 // assembled shell before this was wired in.

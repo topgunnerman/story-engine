@@ -22,14 +22,12 @@ const jobProgress = ref(null)
 // a project just pulled fresh on a machine that never pushed itself.
 const syncState = ref(null)
 
-// Push périodique en arrière-plan (retour utilisateur du 2026-08-17) —
-// toutes les 5 minutes, silencieux (pas de toast de succès, seulement en
-// cas d'erreur). Pas besoin de suivre "y a-t-il eu un vrai changement
-// depuis" ici : rclone ne retransfère que ce qui diffère réellement
-// (checksum/date), donc un tick "pour rien" coûte quasi rien — plus simple
-// et plus sûr que d'accrocher un hook sur chaque point de sauvegarde
-// locale (chapitres/contacts/jeu/i18n/seed/assets, une bonne dizaine
-// d'endroits dans EditorPage.vue).
+// Periodic background push (user feedback 2026-08-17) — every 5 minutes,
+// silent (no success toast, errors only). No need to track "was there a
+// real change since" here: rclone only retransfers what actually differs
+// (checksum/date), so a no-op tick costs almost nothing — simpler and
+// safer than hooking every local save point (chapters/contacts/game/
+// i18n/seed/assets, a good dozen spots in EditorPage.vue).
 const AUTO_SYNC_INTERVAL_MS = 5 * 60 * 1000
 const AUTO_SYNC_KEY = 'stories-engine-cloud-autosync'
 function readAutoSyncPref() {
@@ -57,7 +55,7 @@ export function useCloudSync() {
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '') || 'projet'
+        .replace(/^-+|-+$/g, '') || 'project'
     )
   }
   const remotePath = computed(
@@ -78,11 +76,11 @@ export function useCloudSync() {
     return 'ready'
   })
 
-  // Un seul compte cloud à la fois (retour utilisateur du 2026-08-17) —
-  // CloudProviderConnect.vue se base là-dessus pour masquer les boutons de
-  // connexion tant qu'un remote existe déjà. Contrainte UI uniquement, pas
-  // appliquée côté main process (pas un vrai boundary de sécurité, juste une
-  // préférence de simplicité pour un usage mono-compte).
+  // One cloud account at a time (user feedback 2026-08-17) —
+  // CloudProviderConnect.vue uses this to hide connect buttons while a
+  // remote already exists. UI constraint only, not enforced in the main
+  // process (not a real security boundary, just a simplicity preference
+  // for single-account use).
   const atConnectionLimit = computed(() => remotes.value.length >= 1)
 
   async function checkRclone() {
@@ -114,10 +112,10 @@ export function useCloudSync() {
     remotes.value = await window.storieAPI.cloud.listRemotes()
   }
 
-  // La cible cloud du projet vit dans project.json (manifest.cloudSync), pas
-  // dans game.js — même patron d'écriture immédiate que entryChapterId dans
-  // GameForm.vue (project:saveManifest, pas le flux autosave/dirty générique
-  // de EditorPage.vue).
+  // The project's cloud target lives in project.json (manifest.cloudSync),
+  // not game.js — same immediate-write pattern as entryChapterId in
+  // GameForm.vue (project:saveManifest, not EditorPage.vue's generic
+  // autosave/dirty flow).
   function ensureCloudSyncField() {
     if (!story.project.manifest) story.project.manifest = {}
     if (!story.project.manifest.cloudSync) story.project.manifest.cloudSync = {}
@@ -169,10 +167,10 @@ export function useCloudSync() {
     }
   }
 
-  // Projets trouvés sous PROJECTS_ROOT sur ce remote (voir cloudSync.js) —
-  // alimente "Charger depuis le cloud". Thin wrapper, pas d'état partagé
-  // ici : la liste n'a de sens que pour le remote actuellement affiché dans
-  // CloudLoadButton.vue, gardée en état local là-bas.
+  // Projects found under PROJECTS_ROOT on this remote (see cloudSync.js) —
+  // feeds "Load from cloud". Thin wrapper, no shared state here: the list
+  // only makes sense for the remote currently shown in CloudLoadButton.vue,
+  // kept as local state there.
   async function listRemoteProjects(remote) {
     return window.storieAPI.cloud.listRemoteProjects({ remote })
   }
@@ -186,10 +184,10 @@ export function useCloudSync() {
     await loadRemotes()
   }
 
-  // Supprime le dossier distant du projet courant (pas juste la connexion
-  // rclone) — choix explicite de l'utilisateur au moment de déconnecter
-  // (voir CloudSyncButton.vue confirmDisconnect), jamais un effet de bord
-  // automatique.
+  // Deletes the current project's remote folder (not just the rclone
+  // connection) — explicit user choice at disconnect time (see
+  // CloudSyncButton.vue confirmDisconnect), never an automatic side
+  // effect.
   async function purgeRemotePath() {
     await window.storieAPI.cloud.purgePath({
       remote: selectedRemote.value,
@@ -212,11 +210,10 @@ export function useCloudSync() {
     pollTimer = null
   }
 
-  // `silent` : pas de toast de succès (utilisé par le push automatique en
-  // arrière-plan — un toast toutes les 5 minutes serait vite pénible). Les
-  // erreurs restent TOUJOURS remontées, silencieux ou pas : un push auto
-  // qui échoue en boucle sans jamais le dire serait pire qu'un toast en
-  // trop.
+  // `silent`: no success toast (used by background auto-push — a toast
+  // every 5 minutes would get annoying fast). Errors are ALWAYS surfaced,
+  // silent or not: an auto-push failing in a loop without ever saying so
+  // would be worse than an extra toast.
   function pollJob(jobid, { onSuccess, silent = false } = {}) {
     stopPolling()
     pollTimer = setInterval(async () => {
@@ -256,17 +253,17 @@ export function useCloudSync() {
         remotePath: remotePath.value,
       }
       if (direction === 'push') {
-        // cloudsync.json est réécrit et inclus dans CE push avant même que
-        // le transfert démarre (voir cloudSync.js) — l'état affiché peut
-        // donc être mis à jour tout de suite, pas besoin d'attendre la fin
-        // du job pour ça.
+        // cloudsync.json is rewritten and included in THIS push before the
+        // transfer even starts (see cloudSync.js) — displayed state can
+        // therefore update immediately; no need to wait for the job to
+        // finish for that.
         const res = await window.storieAPI.cloud.push(payload)
         syncState.value = res.state
         pollJob(res.jobid, { silent })
       } else {
-        // Pull : cloudsync.json local ne reflète le contenu distant qu'une
-        // fois le transfert terminé — relu après coup (onSuccess), pas
-        // deviné à l'avance.
+        // Pull: local cloudsync.json only reflects remote content once the
+        // transfer finishes — re-read afterwards (onSuccess), not guessed
+        // ahead of time.
         const res = await window.storieAPI.cloud.pull(payload)
         pollJob(res.jobid, { onSuccess: loadSyncState, silent })
       }
@@ -276,11 +273,10 @@ export function useCloudSync() {
     }
   }
 
-  // Timer partagé (un seul pour toute la session éditeur, peu importe
-  // combien de fois useCloudSync() est appelé) — démarré/arrêté par
-  // CloudSyncButton.vue sur son propre cycle de vie (monté tant qu'un
-  // projet est ouvert dans EditorPage.vue), pas par l'ouverture/fermeture
-  // du dialogue.
+  // Shared timer (one for the whole editor session, no matter how many
+  // times useCloudSync() is called) — started/stopped by CloudSyncButton.vue
+  // on its own lifecycle (mounted while a project is open in EditorPage.vue),
+  // not by opening/closing the dialog.
   function startAutoSync() {
     if (autoSyncTimer) return
     autoSyncTimer = setInterval(() => {
@@ -306,13 +302,13 @@ export function useCloudSync() {
     try {
       localStorage.setItem(AUTO_SYNC_KEY, String(value))
     } catch {
-      // stockage indisponible — préférence non persistée, reste active
-      // pour cette session.
+      // storage unavailable — preference not persisted, stays active for
+      // this session.
     }
     if (value) {
-      // Activer déclenche tout de suite un premier push silencieux (pas
-      // besoin d'attendre jusqu'à 5 minutes pour la première sauvegarde),
-      // puis repart sur l'intervalle normal.
+      // Enabling immediately triggers a first silent push (no need to wait
+      // up to 5 minutes for the first backup), then resumes the normal
+      // interval.
       if (selectedRemote.value && !syncing.value) runSync('push', { silent: true })
       startAutoSync()
     } else {

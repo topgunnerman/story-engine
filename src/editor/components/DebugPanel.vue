@@ -56,7 +56,7 @@
 // Mounted once at EditorPage.vue's page root (not inside any of the 3
 // Teleport slots the phone itself cycles through) with `position: fixed`,
 // so it floats above the phone regardless of which slot is active —
-// docked, chapter-page, or "Aperçu seul" — without needing a duplicate
+// docked, chapter-page, or "Preview only" — without needing a duplicate
 // trigger button in each of those views. EditorPage.vue only mounts this
 // at all while `story.started` (nothing to debug before a preview has
 // actually begun).
