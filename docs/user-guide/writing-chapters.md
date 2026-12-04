@@ -107,9 +107,13 @@ exact timestamp. It's loaded once, right before your first chapter starts.
 
 ## Endings
 
-A chapter with no outgoing arrows is where that playthrough ends. What the player sees is
-whatever you set in that chapter's **end screen** panel (title, text, an optional image) — all
-fields optional, falling back to a generic "The End" screen if you leave them empty.
+A chapter with no outgoing arrows is where that playthrough ends. By default, the player receives
+an SMS from **Developer** — edit that message (and optional image) in the chapter's **End of Story**
+panel. It lands in Messages like any other conversation and stays editable the same way.
+
+If you prefer the classic finished overlay instead, turn on **Show end game screen** in that same
+panel and fill in the title / text / optional image (all optional — empty falls back to a generic
+"The End" screen).
 
 The **Journal** app's "Endings" tab tracks which endings the player has unlocked across their
 playthrough (an "X / Y unlocked" count) without spoiling the ones they haven't reached yet — useful

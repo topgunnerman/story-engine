@@ -124,8 +124,18 @@ export default {
   },
 
   chapterEndScreen: {
-    title: 'End screen',
-    help: 'This chapter has no continuation — customize the screen shown to the player here, or leave it empty for the default one.',
+    title: 'End of Story',
+    help: 'This chapter has no continuation — by default the player gets a Developer text message you can edit below. Turn on the end game screen to restore the classic finished overlay instead.',
+    showEndGameScreen: 'Show end game screen',
+    showEndGameScreenHelp:
+      'When on, shows the classic finished/end-game overlay. When off (default), sends the Developer SMS below into Messages.',
+    messageSection: 'Developer message',
+    messageHelp:
+      'Sent as an SMS from Developer when the story ends (unless the end game screen is shown). Editable like any other conversation message.',
+    messageTextLabel: 'Message text',
+    messageTextPlaceholder: 'The story ends here, for now.',
+    messageImageLabel: 'Image (optional)',
+    endScreenSection: 'End game screen',
     titleLabel: 'Title',
     textLabel: 'Text (optional)',
     imageLabel: 'Image (optional)',

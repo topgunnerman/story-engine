@@ -88,12 +88,18 @@ function fakeSocialStat(seed, min, max) {
 // and data/story/threads.js `getThread` — same fallback behavior, just
 // reading from whatever project is currently loaded instead of a static
 // module-level array.
+// Built-in synthetic contact used when an ending chapter delivers its
+// default "developer" SMS (see advance()'s end-of-chapter path). Authors
+// can still override name/avatar/color by adding a real contacts.js entry
+// with this same id — findContact prefers the project contact when present.
+export const DEVELOPER_CONTACT_ID = 'developer'
+
 function findContact(project, id) {
   return (
     project?.contacts?.find((c) => c.id === id) || {
       id,
-      name: id === 'me' ? 'Me' : id,
-      color: '#999999',
+      name: id === 'me' ? 'Me' : id === DEVELOPER_CONTACT_ID ? 'Developer' : id,
+      color: id === DEVELOPER_CONTACT_ID ? '#5b6ee1' : '#999999',
     }
   )
 }
@@ -221,10 +227,14 @@ function defaultState() {
     // { title, text, image } once advance() runs out of a valid outgoing
     // edge on the current chapter (see advance()'s own comment — no
     // next[], or none whose requires currently holds) — EndScreen.vue reads
-    // this. Transient, not saved: re-derived by advance() itself every time
-    // (including on resume, which always re-runs it once — see loadSlot()'s
-    // own comment on why), from chapter.endScreen (author-set in the editor,
-    // see ChapterEndScreenForm.vue) or {} for the generic fallback screen.
+    // Set only when an ending chapter opts into the classic end-game screen
+    // (chapter.endScreen.showEndGameScreen === true). Transient, not saved:
+    // re-derived by advance() itself every time (including on resume, which
+    // always re-runs it once — see loadSlot()'s own comment on why), from
+    // chapter.endScreen (author-set in the editor, see
+    // ChapterEndScreenForm.vue) or {} for the generic fallback screen.
+    // Default ending path (toggle off) instead pushes a Developer SMS —
+    // see advance()'s end-of-chapter branch.
     activeEnding: null,
 
     // "phone state" widgets — purely decorative on their own, but the story
@@ -999,9 +1009,7 @@ export const useStoryStore = defineStore('story', {
       // chapter finished — take the first authored outgoing edge whose
       // `requires` passes (see chapter.next, authored as arrows in
       // ChapterGraph.vue). No edges, or none whose requires currently
-      // holds, means this chapter is where the story ends for this player —
-      // show EndScreen.vue (author's chapter.endScreen if set, generic
-      // fallback otherwise) instead of just quietly going nowhere.
+      // holds, means this chapter is where the story ends for this player.
       for (const edge of chapter.next || []) {
         if (this.checkConditions(edge.requires)) {
           this.startChapter(edge.to)
@@ -1009,9 +1017,56 @@ export const useStoryStore = defineStore('story', {
         }
       }
 
-      this.activeEnding = { ...(chapter.endScreen || {}) }
       if (!this.unlockedEndings.includes(chapter.id)) this.unlockedEndings.push(chapter.id)
+
+      const endScreen = chapter.endScreen || {}
+      // Opt-in classic takeover (ChapterEndScreenForm's "Show end game
+      // screen" toggle). Default / missing / false: deliver a Developer
+      // SMS instead — same pushMessage + notification path as a normal
+      // `message` entry, so it stays editable in Messages like any other
+      // conversation bubble. Existing projects without the toggle key
+      // deliberately take the message path (see that form's own comment).
+      if (endScreen.showEndGameScreen) {
+        this.activeEnding = { ...endScreen }
+        this.save()
+        return
+      }
+
+      this.deliverDeveloperEndingMessage(endScreen)
       this.save()
+    },
+
+    // Default end-of-story beat: an SMS from the synthetic Developer
+    // contact (DEVELOPER_CONTACT_ID). Mirrors scheduleMessage's typing
+    // delay + processEntry's message notifications so it feels like any
+    // other authored text message, just triggered by running out of
+    // chapter edges rather than a timeline entry.
+    deliverDeveloperEndingMessage(endScreen) {
+      const rawText =
+        endScreen.messageText ||
+        endScreen.text ||
+        i18n.global.t('endScreen.defaultDeveloperMessage')
+      const image = endScreen.messageImage || null
+      this.typingContact = DEVELOPER_CONTACT_ID
+      setTimeout(() => {
+        this.typingContact = null
+        this.pushMessage(DEVELOPER_CONTACT_ID, {
+          from: DEVELOPER_CONTACT_ID,
+          text: this.fill(rawText),
+          image,
+        })
+        this.tickClock()
+        this.tickBattery()
+        if (!this.isViewingConversation(DEVELOPER_CONTACT_ID)) {
+          this.pushNotification({
+            app: 'messages',
+            contact: DEVELOPER_CONTACT_ID,
+            title: this.contactName(DEVELOPER_CONTACT_ID),
+            text: this.fill(rawText) || '📷 Photo',
+          })
+        }
+        this.save()
+      }, typingDelay(rawText))
     },
 
     // simulates the contact "typing" before an incoming SMS lands, timed by

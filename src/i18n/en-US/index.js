@@ -19,6 +19,7 @@ export default {
 
   endScreen: {
     defaultTitle: 'THE END',
+    defaultDeveloperMessage: 'The story ends here, for now.',
     replay: 'Play again',
     menu: 'Menu',
     credits: 'View credits',
