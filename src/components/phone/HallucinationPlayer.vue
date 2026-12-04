@@ -131,16 +131,19 @@ watch([visibleCount, isTyping], () => nextTick(scrollToBottom))
 let timer = null
 function playNext() {
   if (visibleCount.value >= props.messages.length) {
-    timer = setTimeout(() => emit('finish'), HOLD_AFTER_LAST_MS)
+    timer = setTimeout(() => emit('finish'), story.scaledDelay(HOLD_AFTER_LAST_MS))
     return
   }
   const msg = props.messages[visibleCount.value]
   isTyping.value = true
-  timer = setTimeout(() => {
-    isTyping.value = false
-    visibleCount.value++
-    timer = setTimeout(playNext, GAP_MS)
-  }, typingDelay(msg?.text))
+  timer = setTimeout(
+    () => {
+      isTyping.value = false
+      visibleCount.value++
+      timer = setTimeout(playNext, story.scaledDelay(GAP_MS))
+    },
+    story.scaledDelay(typingDelay(msg?.text)),
+  )
 }
 
 onMounted(() => {
@@ -150,7 +153,7 @@ onMounted(() => {
     emit('finish')
     return
   }
-  timer = setTimeout(playNext, START_DELAY_MS)
+  timer = setTimeout(playNext, story.scaledDelay(START_DELAY_MS))
 })
 onBeforeUnmount(() => clearTimeout(timer))
 </script>

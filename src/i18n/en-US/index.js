@@ -152,6 +152,8 @@ export default {
     empty: 'No conversations yet.',
     noResults: 'No results for "{query}".',
     waitingFor: 'Waiting for a reply from {name}...',
+    composePlaceholder: 'Message',
+    playbackSpeedAria: 'Playback speed {speed}x',
     deletedMessage: 'This message was deleted',
   },
 

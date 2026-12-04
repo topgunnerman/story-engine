@@ -40,6 +40,31 @@ function typingDelay(text) {
   return Math.min(2600, Math.max(650, 350 + (text || '').length * 32))
 }
 
+// Player-facing message-playback speed (1x / 2x / 5x). Same pattern as
+// locale: a tiny dedicated localStorage key, independent of save-slot
+// progress — it's a device UI preference, not narrative state. Cycled from
+// ThreadComposeBar.vue beside the SMS/DM typing margin.
+const PLAYBACK_SPEED_KEY = 'stories-engine-playback-speed'
+const PLAYBACK_SPEEDS = [1, 2, 5]
+
+function readStoredPlaybackSpeed() {
+  try {
+    const n = Number(localStorage.getItem(PLAYBACK_SPEED_KEY))
+    if (PLAYBACK_SPEEDS.includes(n)) return n
+  } catch {
+    // storage unavailable — fall through to 1x
+  }
+  return 1
+}
+
+function persistPlaybackSpeed(speed) {
+  try {
+    localStorage.setItem(PLAYBACK_SPEED_KEY, String(speed))
+  } catch {
+    // private mode / quota — preference just won't survive reload
+  }
+}
+
 // looks up `sourceText` (the authored source string in chapters — English
 // for engine defaults; authors may still write any language) as a key in
 // the active locale's translation dictionary for the given bucket (a
@@ -272,6 +297,11 @@ function defaultState() {
     // would be circular (and pointless — a slot's own file position already
     // says which slot it is). See NON_PERSISTED_KEYS below.
     activeSlotId: null,
+
+    // 1 / 2 / 5 — divides typing / pace / pause / fakeTyping / hallucination
+    // / timeskip beat delays. Hydrated from localStorage (see
+    // readStoredPlaybackSpeed); NOT written into save slots.
+    playbackSpeed: readStoredPlaybackSpeed(),
   }
 }
 
@@ -302,6 +332,7 @@ const NON_PERSISTED_KEYS = new Set([
   'nowPlaying',
   'activeEnding',
   'activeSlotId',
+  'playbackSpeed',
 ])
 
 export const useStoryStore = defineStore('story', {
@@ -638,6 +669,24 @@ export const useStoryStore = defineStore('story', {
       this.save()
     },
 
+    // Divides a raw ms delay by the current playbackSpeed (1/2/5). Used by
+    // every message-pacing timer so 2x/5x shortens typing beats, PACE_DELAY
+    // gaps, authored pauses, fakeTyping, hallucination playback, and the
+    // timeskip cinematic beats together. Floor at 1ms so a setTimeout still
+    // yields a tick instead of firing synchronously.
+    scaledDelay(ms) {
+      const speed = PLAYBACK_SPEEDS.includes(this.playbackSpeed) ? this.playbackSpeed : 1
+      return Math.max(1, Math.round((Number(ms) || 0) / speed))
+    },
+
+    // Cycles 1x → 2x → 5x → 1x. Persists to localStorage (same idea as
+    // locale) so the preference survives reload without living in a save slot.
+    cyclePlaybackSpeed() {
+      const i = PLAYBACK_SPEEDS.indexOf(this.playbackSpeed)
+      this.playbackSpeed = PLAYBACK_SPEEDS[(i + 1) % PLAYBACK_SPEEDS.length]
+      persistPlaybackSpeed(this.playbackSpeed)
+    },
+
     // Fetches all 3 save slots' summaries (sync IPC, see electron-main.js's
     // game-save:loadAll) for SlotPickerScreen.vue's preview cards — doesn't
     // touch live state, just caches the raw bundle for loadSlot() below to
@@ -955,11 +1004,14 @@ export const useStoryStore = defineStore('story', {
         // not incremented until the wait is over), but with no processEntry
         // call at all — there's genuinely nothing to do except wait.
         if (entry.type === 'pause') {
-          setTimeout(() => {
-            this.timelineIndex++
-            this.save()
-            this.advance()
-          }, entry.duration || 1000)
+          setTimeout(
+            () => {
+              this.timelineIndex++
+              this.save()
+              this.advance()
+            },
+            this.scaledDelay(entry.duration || 1000),
+          )
           return
         }
 
@@ -1002,7 +1054,7 @@ export const useStoryStore = defineStore('story', {
         // but still gets a light pause before the next entry, so a run of
         // them doesn't all appear in the same frame.
         this.timelineIndex++
-        setTimeout(() => this.advance(), PACE_DELAY)
+        setTimeout(() => this.advance(), this.scaledDelay(PACE_DELAY))
         return
       }
 
@@ -1048,25 +1100,28 @@ export const useStoryStore = defineStore('story', {
         i18n.global.t('endScreen.defaultDeveloperMessage')
       const image = endScreen.messageImage || null
       this.typingContact = DEVELOPER_CONTACT_ID
-      setTimeout(() => {
-        this.typingContact = null
-        this.pushMessage(DEVELOPER_CONTACT_ID, {
-          from: DEVELOPER_CONTACT_ID,
-          text: this.fill(rawText),
-          image,
-        })
-        this.tickClock()
-        this.tickBattery()
-        if (!this.isViewingConversation(DEVELOPER_CONTACT_ID)) {
-          this.pushNotification({
-            app: 'messages',
-            contact: DEVELOPER_CONTACT_ID,
-            title: this.contactName(DEVELOPER_CONTACT_ID),
-            text: this.fill(rawText) || '📷 Photo',
+      setTimeout(
+        () => {
+          this.typingContact = null
+          this.pushMessage(DEVELOPER_CONTACT_ID, {
+            from: DEVELOPER_CONTACT_ID,
+            text: this.fill(rawText),
+            image,
           })
-        }
-        this.save()
-      }, typingDelay(rawText))
+          this.tickClock()
+          this.tickBattery()
+          if (!this.isViewingConversation(DEVELOPER_CONTACT_ID)) {
+            this.pushNotification({
+              app: 'messages',
+              contact: DEVELOPER_CONTACT_ID,
+              title: this.contactName(DEVELOPER_CONTACT_ID),
+              text: this.fill(rawText) || '📷 Photo',
+            })
+          }
+          this.save()
+        },
+        this.scaledDelay(typingDelay(rawText)),
+      )
     },
 
     // simulates the contact "typing" before an incoming SMS lands, timed by
@@ -1074,11 +1129,14 @@ export const useStoryStore = defineStore('story', {
     // timeline loop and `then` reactions so the beat is consistent everywhere.
     scheduleMessage(entry, chapter, onDone) {
       this.typingContact = entry.contact
-      setTimeout(() => {
-        this.typingContact = null
-        this.processEntry(entry, chapter)
-        onDone()
-      }, typingDelay(entry.text))
+      setTimeout(
+        () => {
+          this.typingContact = null
+          this.processEntry(entry, chapter)
+          onDone()
+        },
+        this.scaledDelay(typingDelay(entry.text)),
+      )
     },
 
     // same beat, for an Pixly DM — `typingDm` also carries which contact is
@@ -1090,11 +1148,14 @@ export const useStoryStore = defineStore('story', {
         return
       }
       this.typingDm = { thread: entry.thread, contact: entry.from }
-      setTimeout(() => {
-        this.typingDm = null
-        this.processEntry(entry, chapter)
-        onDone()
-      }, typingDelay(entry.text))
+      setTimeout(
+        () => {
+          this.typingDm = null
+          this.processEntry(entry, chapter)
+          onDone()
+        },
+        this.scaledDelay(typingDelay(entry.text)),
+      )
     },
 
     // same beat, for a custom app's conversation module — see scheduleDm.
@@ -1105,11 +1166,14 @@ export const useStoryStore = defineStore('story', {
         return
       }
       this.typingAppDm = { app: entry.app, thread: entry.thread, contact: entry.from }
-      setTimeout(() => {
-        this.typingAppDm = null
-        this.processEntry(entry, chapter)
-        onDone()
-      }, typingDelay(entry.text))
+      setTimeout(
+        () => {
+          this.typingAppDm = null
+          this.processEntry(entry, chapter)
+          onDone()
+        },
+        this.scaledDelay(typingDelay(entry.text)),
+      )
     },
 
     // a proper film-style time-skip cut, not a blocking `then`/onDone
@@ -1132,14 +1196,14 @@ export const useStoryStore = defineStore('story', {
           this.save()
           setTimeout(() => {
             this.timeSkipFading = false
-          }, 350)
+          }, this.scaledDelay(350))
           if (entry.blocking === false || entry.landApp) {
             this.timelineIndex++
             this.save()
             this.advance()
           }
-        }, 450)
-      }, 1400)
+        }, this.scaledDelay(450))
+      }, this.scaledDelay(1400))
     },
 
     // a `hallucination` entry — no cinematic pause before it starts (unlike
@@ -1208,7 +1272,10 @@ export const useStoryStore = defineStore('story', {
       // than leaving the widget on its old decorative placeholder text —
       // real music playing under fake "Vibes du soir" copy would read as
       // broken, not charming.
-      const derivedTitle = track.split('/').pop().replace(/\.[^./]+$/, '')
+      const derivedTitle = track
+        .split('/')
+        .pop()
+        .replace(/\.[^./]+$/, '')
       this.nowPlaying = { title: title || derivedTitle }
     },
 
@@ -1274,7 +1341,10 @@ export const useStoryStore = defineStore('story', {
       // silently collapse any authored duration down to the fixed 450ms
       // PACE_DELAY every other instant entry gets inside a `then` list.
       if (entry.type === 'pause') {
-        setTimeout(() => this.runThen(list, i + 1, chapter, resume), entry.duration || 1000)
+        setTimeout(
+          () => this.runThen(list, i + 1, chapter, resume),
+          this.scaledDelay(entry.duration || 1000),
+        )
         return
       }
       // a nested choice/call blocks just like a top-level one — set the
@@ -1292,7 +1362,7 @@ export const useStoryStore = defineStore('story', {
         return
       }
       this.processEntry(entry, chapter)
-      setTimeout(() => this.runThen(list, i + 1, chapter, resume), PACE_DELAY)
+      setTimeout(() => this.runThen(list, i + 1, chapter, resume), this.scaledDelay(PACE_DELAY))
     },
 
     // Shows a blocking entry (choice/call/blocking interaction) right now if
@@ -1354,7 +1424,7 @@ export const useStoryStore = defineStore('story', {
             emoji: entry.emoji || '✨',
             bg: entry.bg || null,
             caption: this.fill(entry.caption) || '',
-            ts: entry.ts || "just now",
+            ts: entry.ts || 'just now',
           })
           break
 
@@ -1407,7 +1477,7 @@ export const useStoryStore = defineStore('story', {
             likes: entry.likes ?? Math.floor(Math.random() * 40) + 5,
             comments: entry.comments || [],
             commentsCount: entry.commentsCount ?? (entry.comments || []).length,
-            ts: entry.ts || "just now",
+            ts: entry.ts || 'just now',
           })
           break
 
@@ -1422,7 +1492,7 @@ export const useStoryStore = defineStore('story', {
             likes: entry.likes ?? Math.floor(Math.random() * 200) + 10,
             comments: entry.comments || [],
             commentsCount: entry.commentsCount ?? (entry.comments || []).length,
-            ts: entry.ts || "just now",
+            ts: entry.ts || 'just now',
           })
           break
 
@@ -1476,7 +1546,7 @@ export const useStoryStore = defineStore('story', {
         // its own auto-clear timer, the timeline moves on immediately via
         // whichever generic path (top-level or nested `then`) called it.
         case 'fakeTyping': {
-          const clearAfter = entry.duration || 2000
+          const clearAfter = this.scaledDelay(entry.duration || 2000)
           if (entry.mode === 'dm') {
             this.typingDm = { thread: entry.thread, contact: entry.from }
             setTimeout(() => {
@@ -1695,7 +1765,7 @@ export const useStoryStore = defineStore('story', {
         id: call.id,
         contact: call.contact,
         type: 'answered',
-        ts: "just now",
+        ts: 'just now',
         script: call.script,
       })
       this.dismissNotificationsFor({ app: 'calls', contact: call.contact })
@@ -1710,7 +1780,7 @@ export const useStoryStore = defineStore('story', {
         id: this.pendingCall.id,
         contact: this.pendingCall.contact,
         type: 'missed',
-        ts: "just now",
+        ts: 'just now',
         script: [],
       })
       this.dismissNotificationsFor({
@@ -1805,7 +1875,7 @@ export const useStoryStore = defineStore('story', {
         imageFilter: filter || null,
         likes: 0,
         comments: [],
-        ts: "just now",
+        ts: 'just now',
       })
       this.save()
     },
@@ -1867,9 +1937,7 @@ export const useStoryStore = defineStore('story', {
     // to the block instance, see its own comment), not derived here.
     isViewingAppThread(appId, threadId) {
       const phone = usePhoneStore()
-      return (
-        phone.activeAppThread?.appId === appId && phone.activeAppThread?.threadId === threadId
-      )
+      return phone.activeAppThread?.appId === appId && phone.activeAppThread?.threadId === threadId
     },
 
     pushMessage(contactId, { from, text, image, deleteAfter }) {
@@ -2069,7 +2137,8 @@ export const useStoryStore = defineStore('story', {
           if (op.mode === 'remove') {
             if (op.itemKey) delete map[op.itemKey]
           } else if (op.mode === 'increment') {
-            if (op.itemKey) map[op.itemKey] = (Number(map[op.itemKey]) || 0) + (Number(op.value) || 0)
+            if (op.itemKey)
+              map[op.itemKey] = (Number(map[op.itemKey]) || 0) + (Number(op.value) || 0)
           } else {
             const key =
               op.itemKey ||

@@ -85,14 +85,13 @@
           v-for="(opt, i) in choice.options"
           :key="i"
           class="choice-btn"
-          @click="story.makeChoice(i)"
+          :disabled="picking"
+          @click="pickChoice(i)"
         >
           {{ opt.text }}
         </button>
       </div>
-      <div v-else class="input-bar">
-        <span>{{ t('customApps.conversations.privateNotice') }}</span>
-      </div>
+      <ThreadComposeBar :text="draftText" />
     </div>
   </div>
 </template>
@@ -124,6 +123,7 @@ import { useStoryStore } from '@/engine/stores/story'
 import { resolveAssetUrl } from '@/engine/assets'
 import { toChatItems } from '@/utils/chatTime'
 import AppAvatar from '@/components/phone/AppAvatar.vue'
+import ThreadComposeBar from '@/components/phone/ThreadComposeBar.vue'
 
 const props = defineProps({ block: { type: Object, required: true } })
 const phone = usePhoneStore()
@@ -212,19 +212,37 @@ function closeThread() {
   phone.closeAppThread()
 }
 
+const draftText = ref('')
+const picking = ref(false)
+let draftTimer = null
+function pickChoice(i) {
+  if (picking.value || !choice.value?.options?.[i]) return
+  picking.value = true
+  draftText.value = choice.value.options[i].text
+  clearTimeout(draftTimer)
+  draftTimer = setTimeout(() => {
+    draftText.value = ''
+    picking.value = false
+    story.makeChoice(i)
+  }, story.scaledDelay(280))
+}
+
 const scrollEl = ref(null)
 function scrollToBottom() {
   if (scrollEl.value) scrollEl.value.scrollTop = scrollEl.value.scrollHeight
 }
 watch(openThreadId, () => nextTick(scrollToBottom))
-watch([() => messages.value.length, isTyping, choice], () => nextTick(scrollToBottom))
+watch([() => messages.value.length, isTyping, choice, draftText], () => nextTick(scrollToBottom))
 onMounted(scrollToBottom)
 // Belt-and-suspenders: also cleared by phone.js's own openApp()/goHome()/
 // lock()/requestReboot() (leaving the app entirely), but this block can
 // also disappear on its own — a `tabs` block switching away from the
 // screen it lives on unmounts it directly, which none of those phone.js
 // actions observe.
-onBeforeUnmount(() => phone.closeAppThread())
+onBeforeUnmount(() => {
+  clearTimeout(draftTimer)
+  phone.closeAppThread()
+})
 </script>
 
 <style scoped>
@@ -433,14 +451,6 @@ onBeforeUnmount(() => phone.closeAppThread())
   }
 }
 
-.input-bar {
-  padding: 8px 4px 4px;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 11.5px;
-  flex-shrink: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
 .choice-box {
   padding: 10px 4px 4px;
   display: flex;
@@ -466,5 +476,10 @@ onBeforeUnmount(() => phone.closeAppThread())
   text-align: left;
   font-size: 14px;
   cursor: pointer;
+}
+
+.choice-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 </style>

@@ -96,25 +96,25 @@
         v-for="(opt, i) in choice.options"
         :key="i"
         class="choice-btn"
-        @click="story.makeChoice(i)"
+        :disabled="picking"
+        @click="pickChoice(i)"
       >
         {{ opt.text }}
       </button>
     </div>
-    <div v-else class="input-bar">
-      <span>{{ t('social.dmPrivateNotice') }}</span>
-    </div>
+    <ThreadComposeBar :text="draftText" />
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useStoryStore } from '@/engine/stores/story'
 import { resolveAssetUrl } from '@/engine/assets'
 import { toChatItems } from '@/utils/chatTime'
 import AppHeader from '@/components/phone/AppHeader.vue'
 import AppAvatar from '@/components/phone/AppAvatar.vue'
+import ThreadComposeBar from '@/components/phone/ThreadComposeBar.vue'
 
 const props = defineProps({ threadId: { type: String, required: true } })
 defineEmits(['back', 'open-profile'])
@@ -141,6 +141,22 @@ const title = computed(() =>
 
 onMounted(() => story.markDmRead(props.threadId))
 
+const draftText = ref('')
+const picking = ref(false)
+let draftTimer = null
+function pickChoice(i) {
+  if (picking.value || !choice.value?.options?.[i]) return
+  picking.value = true
+  draftText.value = choice.value.options[i].text
+  clearTimeout(draftTimer)
+  draftTimer = setTimeout(() => {
+    draftText.value = ''
+    picking.value = false
+    story.makeChoice(i)
+  }, story.scaledDelay(280))
+}
+onBeforeUnmount(() => clearTimeout(draftTimer))
+
 const scrollEl = ref(null)
 function scrollToBottom() {
   if (scrollEl.value) scrollEl.value.scrollTop = scrollEl.value.scrollHeight
@@ -154,7 +170,7 @@ onMounted(scrollToBottom)
 watch(
   // choice/isTyping are included because either one changes how much
   // vertical space the message list actually has, not just the message count.
-  [() => messages.value.length, isTyping, choice],
+  [() => messages.value.length, isTyping, choice, draftText],
   () => {
     nextTick(scrollToBottom)
   },
@@ -371,16 +387,8 @@ watch(
   }
 }
 
-.input-bar {
-  padding: 10px 14px 16px;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 11.5px;
-  flex-shrink: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
 .choice-box {
-  padding: 10px 12px 16px;
+  padding: 10px 12px 8px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -427,5 +435,11 @@ watch(
 
 .choice-btn:active {
   transform: scale(0.97);
+}
+
+.choice-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
 }
 </style>

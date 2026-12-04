@@ -62,24 +62,24 @@
         v-for="(opt, i) in choice.options"
         :key="i"
         class="choice-btn"
-        @click="story.makeChoice(i)"
+        :disabled="picking"
+        @click="pickChoice(i)"
       >
         {{ opt.text }}
       </button>
     </div>
-    <div v-else class="input-bar">
-      <span>{{ t('messages.waitingFor', { name: displayName }) }}</span>
-    </div>
+    <ThreadComposeBar :text="draftText" />
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, watch, ref, onMounted } from 'vue'
+import { computed, nextTick, watch, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useStoryStore } from '@/engine/stores/story'
 import { resolveAssetUrl } from '@/engine/assets'
 import { toChatItems } from '@/utils/chatTime'
 import AppAvatar from '@/components/phone/AppAvatar.vue'
+import ThreadComposeBar from '@/components/phone/ThreadComposeBar.vue'
 
 const props = defineProps({ contactId: { type: String, required: true } })
 defineEmits(['back'])
@@ -96,6 +96,25 @@ const choice = computed(() =>
 )
 const isTyping = computed(() => story.typingContact === props.contactId)
 
+// Brief populate-then-send so the decorative up-arrow chrome can show the
+// chosen reply text inside the typing margin before makeChoice() lands it
+// as a bubble. Arrow itself stays non-interactive (see ThreadComposeBar).
+const draftText = ref('')
+const picking = ref(false)
+let draftTimer = null
+function pickChoice(i) {
+  if (picking.value || !choice.value?.options?.[i]) return
+  picking.value = true
+  draftText.value = choice.value.options[i].text
+  clearTimeout(draftTimer)
+  draftTimer = setTimeout(() => {
+    draftText.value = ''
+    picking.value = false
+    story.makeChoice(i)
+  }, story.scaledDelay(280))
+}
+onBeforeUnmount(() => clearTimeout(draftTimer))
+
 const scrollEl = ref(null)
 function scrollToBottom() {
   if (scrollEl.value) scrollEl.value.scrollTop = scrollEl.value.scrollHeight
@@ -110,7 +129,7 @@ watch(
   // choice/isTyping are included because either one changes how much
   // vertical space the message list actually has (choice box appearing,
   // typing dots appearing) — not just the message count itself.
-  [() => messages.value.length, isTyping, choice],
+  [() => messages.value.length, isTyping, choice, draftText],
   () => {
     nextTick(scrollToBottom)
   },
@@ -289,7 +308,7 @@ watch(
 }
 
 .choice-box {
-  padding: 10px 12px 16px;
+  padding: 10px 12px 8px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -338,10 +357,9 @@ watch(
   transform: scale(0.97);
 }
 
-.input-bar {
-  padding: 10px 14px 16px;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 12px;
-  flex-shrink: 0;
+.choice-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
 }
 </style>
