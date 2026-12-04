@@ -1,6 +1,6 @@
 <template>
   <div class="widgets">
-    <!-- Weather — driven by story.weather, see docs § widgets pilotés -->
+    <!-- Weather — driven by story.weather, see docs § driven widgets -->
     <div class="widget wide weather">
       <div class="weather-top">
         <span class="city">{{ story.weather.city }}</span>

@@ -19,7 +19,7 @@ function getRcloneTarget() {
   const platform = { win32: 'windows', darwin: 'osx', linux: 'linux' }[process.platform]
   const arch = { x64: 'amd64', arm64: 'arm64', ia32: '386' }[process.arch]
   if (!platform || !arch) {
-    throw new Error(`Plateforme non supportée pour rclone: ${process.platform}/${process.arch}`)
+    throw new Error(`Unsupported platform for rclone: ${process.platform}/${process.arch}`)
   }
   return { platform, arch }
 }

@@ -326,7 +326,7 @@ const newTitleInputRef = ref(null)
 
 // Shared by both creation paths below — persists to disk, pushes into the
 // in-memory chapters array, and reports success/failure. Whether to then
-// navigate into it (the "+ Nouveau chapitre" button) or leave the graph
+// navigate into it (the "+ New chapter" button) or leave the graph
 // alone (right-click on empty canvas) is the caller's own call.
 async function persistNewChapter(chapter) {
   try {
@@ -370,7 +370,7 @@ async function createChapter() {
 async function onPaneContextMenu(event) {
   event.preventDefault()
   const position = screenToFlowCoordinate({ x: event.clientX, y: event.clientY })
-  const title = 'Nouveau chapitre'
+  const title = 'New chapter'
   const id = generateChapterId(title, chapters)
   await persistNewChapter({ id, title, timeline: [], next: [], position })
 }

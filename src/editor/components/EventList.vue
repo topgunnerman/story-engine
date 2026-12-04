@@ -68,9 +68,9 @@ function remove(i) {
   if (i === events.value.length) emit('update:modelValue', Math.max(0, i - 1))
 }
 
-// "Commun" first (cross-app triggers — opening/leaving ANY app), then one
+// "Common" first (cross-app triggers — opening/leaving ANY app), then one
 // group per app that actually HAS at least one trigger of its own — an app
-// with none (Appels/Réglages/Email today) just doesn't show up yet rather
+// with none (Calls/Settings/Email today) just doesn't show up yet rather
 // than offering a dead-end group with nothing in it.
 const groups = computed(() => {
   const list = [{ id: 'common', label: t('eventList.common'), triggers: commonTriggers() }]
@@ -85,7 +85,7 @@ const groups = computed(() => {
 
 // Every leaf in the menu is one exact, already-known trigger — no
 // auto-picked default to second-guess, matches the request to see "post
-// liké, profil ouvert, etc." laid out directly rather than picking an app
+// liked, profile opened, etc." laid out directly rather than picking an app
 // and hoping the right one got pre-selected.
 function addWithTrigger(triggerName) {
   events.value.push({ trigger: triggerName, match: undefined, requires: null, effects: null, then: [] })
@@ -93,7 +93,7 @@ function addWithTrigger(triggerName) {
 }
 
 // A `title` (see EventForm.vue) always wins — without one, several events
-// on the same trigger (e.g. 3 different "Photo consultée" reactions) would
+// on the same trigger (e.g. 3 different "Photo viewed" reactions) would
 // otherwise show up as visually identical rows in the list.
 function summaryFor(evt) {
   if (evt.title) return evt.title

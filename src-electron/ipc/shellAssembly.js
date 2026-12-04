@@ -55,7 +55,7 @@ export const VENDORED_NODE_MODULES = path.join(TEMPLATE_DIR, 'node_modules')
 // silently requiring pnpm + internet on the END USER's machine at build
 // time — and a failed/interrupted auto-install here doesn't make `quasar
 // build` exit non-zero, it just skips packaging, which is what used to
-// produce "le dossier packagé est introuvable" with no other clue why.
+// produce "the packaged folder was not found" with no other clue why.
 export const SRC_ELECTRON_NODE_MODULES = path.join(TEMPLATE_DIR, 'src-electron', 'node_modules')
 
 // Same reasoning as SRC_ELECTRON_NODE_MODULES, for the Android export
@@ -87,7 +87,7 @@ export function resolveQuasarCli(tmpDir) {
 // packaging, which genuinely is invoked from a real Electron context and
 // is expected to look "packaged") silently stopped right after extracting
 // the target Electron zip, no error, exit code 0, which is exactly what
-// produced "le dossier packagé est introuvable" with zero further clue. A
+// produced "the packaged folder was not found" with zero further clue. A
 // real node binary has neither global set, and the exact same pipeline
 // completes normally under it — confirmed end to end against a real
 // assembled shell before this was wired in.
@@ -210,23 +210,23 @@ async function loadGameConfig(rootPath) {
 export async function assembleShell(tmpDir, rootPath) {
   if (!fs.existsSync(VENDORED_NODE_MODULES)) {
     throw new Error(
-      'Dépendances du moteur de jeu introuvables (templates/game-shell/node_modules). ' +
-        'Lance `pnpm run vendor:game-shell` à la racine de stories-engine avant de packager, ' +
-        "ou avant d'utiliser Build/Preview web en développement.",
+      'Game engine dependencies not found (templates/game-shell/node_modules). ' +
+        'Run `pnpm run vendor:game-shell` at the stories-engine root before packaging, ' +
+        "or before using Build/Web preview in development.",
     )
   }
   if (!fs.existsSync(SRC_ELECTRON_NODE_MODULES)) {
     throw new Error(
-      'Dépendances electron/packager introuvables (templates/game-shell/src-electron/node_modules). ' +
-        'Lance `pnpm run vendor:game-shell` à la racine de stories-engine avant de packager, ' +
-        "ou avant d'utiliser Build/Preview web en développement.",
+      'Electron/packager dependencies not found (templates/game-shell/src-electron/node_modules). ' +
+        'Run `pnpm run vendor:game-shell` at the stories-engine root before packaging, ' +
+        "or before using Build/Web preview in development.",
     )
   }
   if (!fs.existsSync(VENDORED_NODE_BINARY)) {
     throw new Error(
-      `Runtime Node.js introuvable (${VENDORED_NODE_BINARY}). ` +
-        'Lance `pnpm run vendor:game-shell` à la racine de stories-engine avant de packager, ' +
-        "ou avant d'utiliser Build/Preview web en développement.",
+      `Node.js runtime not found (${VENDORED_NODE_BINARY}). ` +
+        'Run `pnpm run vendor:game-shell` at the stories-engine root before packaging, ' +
+        "or before using Build/Web preview in development.",
     )
   }
   // mac/linux node-runtime archives are extracted on whatever machine ran

@@ -79,7 +79,7 @@ function findContactReferences(project, id) {
   for (const chapter of project.chapters || []) {
     const label = chapter.title || chapter.id
     ;(chapter.next || []).forEach((link, j) => {
-      pushIfContactUsed(refs, `${label} → flèche ${j + 1}`, id, link.requires, undefined)
+      pushIfContactUsed(refs, `${label} → arrow ${j + 1}`, id, link.requires, undefined)
     })
     walkTimeline(chapter.timeline, label)
   }

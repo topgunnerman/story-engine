@@ -46,7 +46,7 @@ const hasCredits = computed(() => !!story.gameConfig?.credits?.trim())
 const hasSlots = computed(() => !!window.storieGameSave)
 const showCredits = ref(false)
 
-// "Rejouer" — same full reset Réglages' "Réinitialiser le téléphone" uses
+// "Play again" — same full reset Settings' "Reset phone" uses
 // (story.resetSave(), see its own comment), replaying the setup wizard too
 // rather than just rewinding the story. A lighter "keep my name, just
 // restart the chapters" mode is a reasonable future ask, but this reuses an

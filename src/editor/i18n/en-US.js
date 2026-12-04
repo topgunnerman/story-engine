@@ -1,8 +1,6 @@
-// English — see fr-FR.js for the grouping convention. Kept in lockstep key
-// -for-key with fr-FR.js; a missing key here silently falls back to French
-// (see src/editor/i18n/index.js), so a translation that hasn't been done
-// yet is visible (shows up in French while the rest of the UI is English)
-// rather than blank.
+// English — the only shipped editor UI language. Key grouping matches the
+// former fr-FR dictionary (archived under removed-languages/editor-ui/).
+// Missing keys surface as the raw path via editorT.
 export default {
   common: {
     cancel: 'Cancel',

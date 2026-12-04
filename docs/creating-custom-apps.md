@@ -168,8 +168,8 @@ under `src/components/shared/`, never under `src/editor/`.**
 
 ### How the editor-side label gets translated without touching the shared file
 
-`label`/`help` above are **French** — genuine, non-fallback text baked into a file that ships. The
-editor UI still needs to show them in whichever of its 5 languages the author is using, without
+`label`/`help` above are **English** — genuine, non-fallback text baked into a file that ships. The
+editor UI shows them via the English dictionary (and optional overrides), without
 `entryType.js` importing anything editor-only. `src/editor/i18n/sharedOverrides.js` bridges this:
 
 ```js
@@ -181,12 +181,10 @@ export function entryTypeLabel(def) {
 
 `TimelineEditor.vue` calls `entryTypeLabel(CUSTOM_ENTRY_TYPE_BY_TYPE[type])` instead of reading
 `def.label` directly — it looks up an override keyed by `entryTypes.email.label` in the editor's
-own dictionaries first, falling back to the original French text authored in `entryType.js`
-unchanged if no override exists for the current editor language. `entryType.js` itself never knows
-this layer exists. If you want your entry type's label properly translated in the editor's other 4
-languages, add `entryTypes.<type>.label`/`.help` entries to each of
-`src/editor/i18n/{en-US,es-ES,de-DE,it-IT}.js` — optional, but worth doing for consistency with the
-rest of the editor.
+own dictionary first, falling back to the original English text authored in `entryType.js`
+unchanged if no override exists. `entryType.js` itself never knows this layer exists. Add
+`entryTypes.<type>.label`/`.help` entries to `src/editor/i18n/en-US.js` when you want the editor
+dictionary to own the string (optional when `def.label` already is English).
 
 ## Adding a new event trigger
 
@@ -198,9 +196,10 @@ add an entry to the catalog in `src/engine/events/triggers.js`:
 {
   name: 'email.opened',          // unique trigger name, dot-namespaced by convention
   app: 'email',                   // groups it under your app in the Events tab's "add" menu
-  label: 'Email ouvert',          // French — same shared-file/sharedOverrides.js relationship as
+  label: 'Email opened',          // English — same shared-file/sharedOverrides.js relationship as
                                    //   entry-type labels above; add a `triggers.email.opened.label`
-                                   //   override to src/editor/i18n/*.js if you want it translated
+                                   //   override to src/editor/i18n/en-US.js if you want the dictionary
+                                   //   to own the string
   matchFields: [
     { key: 'emailId', label: 'Email', optionsFrom: 'projectEmails' }, // if you add such a source
   ],
@@ -222,14 +221,13 @@ step needed for `game.events` authored against your trigger to actually fire.
 
 | Text | Where it lives | Ships? |
 |---|---|---|
-| Player-facing UI strings your `App.vue` renders (empty states, buttons, section titles) | `src/i18n/<locale>/index.js`, under a key namespaced to your app (e.g. `email.empty`) — **all 5 locales** | Yes |
-| Your `entryType.js`'s `label`/`help` | Written directly in the file, French, as shown above | Yes |
-| Editor-facing strings — a config/admin form for your app in `GameForm.vue` or elsewhere in the editor | `src/editor/i18n/<locale>.js` — all 5 editor locales | Never |
-| Editor-side override of your (shipped) `label`/`help`/trigger label | `src/editor/i18n/sharedOverrides.js` convention — add `entryTypes.<type>.*` / `triggers.<name>.*` keys to the editor dictionaries | Never (it's the override, not the fallback) |
+| Player-facing UI strings your `App.vue` renders (empty states, buttons, section titles) | `src/i18n/en-US/index.js`, under a key namespaced to your app (e.g. `email.empty`) | Yes |
+| Your `entryType.js`'s `label`/`help` | Written directly in the file, English, as shown above | Yes |
+| Editor-facing strings — a config/admin form for your app in `GameForm.vue` or elsewhere in the editor | `src/editor/i18n/en-US.js` | Never |
+| Editor-side override of your (shipped) `label`/`help`/trigger label | `src/editor/i18n/sharedOverrides.js` convention — add `entryTypes.<type>.*` / `triggers.<name>.*` keys to the editor dictionary | Never (it's the override, not the fallback) |
 
-Leaving a shipped-game string in only one locale isn't a build error, but it means players in the
-other 4 languages see raw French — check `src/i18n/*/index.js` for the existing key shape and
-match it across all 5 files.
+Engine UI is English-only. Match the existing key shape in `src/i18n/en-US/index.js` when adding
+player-facing chrome strings.
 
 ## The build boundary, concretely
 

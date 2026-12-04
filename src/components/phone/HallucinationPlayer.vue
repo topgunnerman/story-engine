@@ -66,7 +66,7 @@
 //
 // Markup/bubble CSS is a deliberate close copy of the real Pixly DM thread
 // (src/components/apps/social/DmThreadScreen.vue) — user asked for "l'exact
-// même interface", down to the header/chevron, so it reads as a genuine
+// same interface", down to the header/chevron, so it reads as a genuine
 // conversation right up until the glitch — full-bleed message list,
 // per-sender avatar+name (every sender treated like a group thread's,
 // since unlike a real DM this has no single fixed "other contact", each
@@ -172,7 +172,7 @@ onBeforeUnmount(() => clearTimeout(timer))
      language as PhoneShell's own .screen-effect-veil.effect-glitch (hard
      color-channel split + position jumps, reserved for the sharp
      enter/exit transition burst). The user wanted this constant cue to
-     feel like "quelque chose de flou dans la tête, comme un souvenir" —
+     feel like "something fuzzy in the head, like a memory" —
      a hazy, breathing memory, not digital corruption — so: a slow,
      gentle blur+desaturation breath (never sharp/jarring) plus a soft
      pulsing vignette below, instead of any hue/glitch flicker. */
@@ -301,7 +301,7 @@ onBeforeUnmount(() => clearTimeout(timer))
    (flex:1 + justify-content:center + a same-width trailing spacer to
    balance the back button), just applied to an avatar+name cluster
    instead of plain text. This is what the user meant by "le texte du
-   header est centré" — the reference they had in mind. */
+   header is centered" — the reference they had in mind. */
 .thread-identity {
   flex: 1;
   display: flex;

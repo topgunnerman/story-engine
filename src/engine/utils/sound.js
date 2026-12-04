@@ -1,6 +1,6 @@
 // Sound effect playback for the phone simulator — plain <audio> under the
 // hood, gated by the phone's own mute switch/volume (see story.soundEnabled/
-// soundVolume, Réglages > Sons et vibrations).
+// soundVolume, Settings > Sounds and vibration).
 //
 // Files live in public/sounds/ (not src/assets/) on purpose: public/ assets
 // are served as-is, unprocessed by Vite, so a name in SOUND_FILES below
@@ -125,7 +125,7 @@ export function stopSound(name) {
 // asset, not one of the 15 fixed SOUND_FILES slots above, so it gets its
 // own single <audio> handle instead of going through getAudio()'s named
 // pool. Gated by soundEnabled like the sounds above, but scaled by BOTH
-// soundVolume (master) and musicVolume (its own Réglages slider) — a
+// soundVolume (master) and musicVolume (its own Settings slider) — a
 // player who wants SFX loud but music quiet/off needs that as a separate
 // control, not tied to the master slider.
 let musicAudio = null;
@@ -230,7 +230,7 @@ export function playMusic(assetPath, { loop = true, volume, fadeMs = 0 } = {}) {
   }
 }
 
-// Réglages > Sons et vibrations toggle — PAUSES rather than stops: a hard
+// Settings > Sounds and vibration toggle — PAUSES rather than stops: a hard
 // stop (see stopMusic below) discards the element entirely, which left
 // nothing to resume from, so turning sound back on never restarted the
 // track (the actual bug this fixes). Keeps the same <audio> (and its
@@ -255,7 +255,7 @@ export function setMusicMuted(muted) {
   }
 }
 
-// Réglages > Sons et vibrations volume slider / the dedicated music slider
+// Settings > Sounds and vibration volume slider / the dedicated music slider
 // — called live on every drag, not just at the next play(), so the change
 // is actually audible right away instead of only taking effect the next
 // time a `music` entry happens to fire. Skipped while a fade is actively

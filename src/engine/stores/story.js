@@ -40,16 +40,17 @@ function typingDelay(text) {
   return Math.min(2600, Math.max(650, 350 + (text || '').length * 32))
 }
 
-// looks up `frText` (always the French source, since that's what's written
-// in the chapters) as a key in the active locale's translation dictionary
-// for the given bucket (a chapter id, or 'common' for narrative text that
-// isn't tied to any one chapter) — falls back to the French source itself
-// when there's no dictionary, no entry, or the entry is still an empty
-// stub (not yet translated). `i18nDict` is `project.i18n` (see loadProject).
-function resolveStoryText(i18nDict, locale, frText, bucket) {
-  if (!frText || locale === 'fr-FR') return frText
+// looks up `sourceText` (the authored source string in chapters — English
+// for engine defaults; authors may still write any language) as a key in
+// the active locale's translation dictionary for the given bucket (a
+// chapter id, or 'common' for narrative text that isn't tied to any one
+// chapter) — falls back to the source itself when there's no dictionary,
+// no entry, or the entry is still an empty stub (not yet translated).
+// `i18nDict` is `project.i18n` (see loadProject).
+function resolveStoryText(i18nDict, locale, sourceText, bucket) {
+  if (!sourceText || locale === DEFAULT_LOCALE) return sourceText
   const dict = i18nDict?.[locale]?.[bucket]
-  return (dict && dict[frText]) || frText
+  return (dict && dict[sourceText]) || sourceText
 }
 
 // converts a seed entry's `daysAgo` into a real ISO timestamp, `daysAgo`
@@ -61,16 +62,16 @@ function daysAgoIso(daysAgo) {
   return new Date(Date.now() - (daysAgo ?? 1) * 86400000).toISOString()
 }
 
-// French relative-time label for a seed post/reel's `daysAgo` when it
-// doesn't provide its own `ts` — mirrors how a real social app would show
-// "Hier" / "Il y a 3 j" instead of an exact date.
+// Relative-time label for a seed post/reel's `daysAgo` when it doesn't
+// provide its own `ts` — mirrors how a real social app would show
+// "Yesterday" / "3d ago" instead of an exact date.
 function relativeLabel(daysAgo) {
   const d = Math.round(daysAgo ?? 1)
-  if (d <= 0) return "à l'instant"
-  if (d === 1) return 'Hier'
-  if (d < 7) return `Il y a ${d} j`
-  if (d < 30) return `Il y a ${Math.round(d / 7)} sem`
-  return `Il y a ${Math.round(d / 30)} mois`
+  if (d <= 0) return 'just now'
+  if (d === 1) return 'Yesterday'
+  if (d < 7) return `${d}d ago`
+  if (d < 30) return `${Math.round(d / 7)}w ago`
+  return `${Math.round(d / 30)}mo ago`
 }
 
 // deterministic-but-fake follower/following count, stable per contact id so
@@ -91,7 +92,7 @@ function findContact(project, id) {
   return (
     project?.contacts?.find((c) => c.id === id) || {
       id,
-      name: id === 'me' ? 'Moi' : id,
+      name: id === 'me' ? 'Me' : id,
       color: '#999999',
     }
   )
@@ -118,14 +119,14 @@ function defaultState() {
     playerName: '', // set once via the first-boot setup wizard, empty = not onboarded yet
     playerColor: '', // picked in the same wizard, empty = fall back to project contact 'me' color
     locale: '', // picked in the same wizard (or later in Settings), empty = fall back to DEFAULT_LOCALE
-    soundEnabled: true, // Réglages > Sons et vibrations toggle
+    soundEnabled: true, // Settings > Sounds and vibration toggle
     soundVolume: 70, // 0-100, same row's volume slider
     musicVolume: 70, // 0-100, dedicated slider under the same screen — layered on top of soundVolume (see sound.js's playMusic), not a replacement for it, so a player who wants SFX loud but music quiet (or off) has that as its own control
     // Chapter ids of every ending (a chapter with no valid outgoing edge,
     // see advance()) reached at least once this playthrough — real
     // progress, persisted like visitedChapterIds. The Journal app's
     // "Fins" tab reads this against every ending chapter in the project to
-    // show a "X/Y débloquées" count without spoiling ones not yet reached
+    // show an "X/Y unlocked" count without spoiling ones not yet reached
     // (see App.vue's own comment on that tab).
     unlockedEndings: [],
     flags: {},
@@ -232,9 +233,9 @@ function defaultState() {
     weather: {
       city: 'Paris',
       temp: 14,
-      condition: 'Nuageux',
+      condition: 'Cloudy',
       icon: '🌥️',
-      caption: 'Nuageux, avec un risque de rester sur ton téléphone.',
+      caption: 'Cloudy, with a chance of staying on your phone.',
     },
     steps: 3482,
     stepsGoal: 6000,
@@ -306,20 +307,20 @@ export const useStoryStore = defineStore('story', {
     totalUnread: (state) => Object.values(state.unreadCounts).reduce((a, b) => a + b, 0),
     currentChapter: (state) =>
       (state.project?.chapters ?? []).find((c) => c.id === state.currentChapterId) || null,
-    myName: (state) => state.playerName || 'Moi',
+    myName: (state) => state.playerName || 'Me',
     myColor: (state) => state.playerColor || findContact(state.project, 'me').color,
     activeLocale: (state) => state.locale || DEFAULT_LOCALE,
 
     // Language picker options for the Setup wizard + Settings — restricted
     // to DEFAULT_LOCALE (the source language chapters are actually written
     // in, never itself a project.i18n entry) plus whatever locale the
-    // author explicitly added to THIS project (LocaleList.vue's "+ Nouvelle
-    // langue" -> project.i18n keys). A locale merely existing in the
+    // author explicitly added to THIS project (LocaleList.vue's "+ New
+    // language" -> project.i18n keys). A locale merely existing in the
     // engine's own SUPPORTED_LOCALES catalog (real interface translation
     // available) is NOT enough on its own — offering it here before the
     // project's actual narrative content has any translation for it would
     // let a player pick a language where the UI chrome is translated but
-    // every message/choice/chapter title silently falls back to French,
+    // every message/choice/chapter title silently falls back to the source language,
     // a half-translated experience worse than not offering the choice at
     // all. A project.i18n code outside SUPPORTED_LOCALES (no interface
     // translation yet) is still offered — its narrative text still
@@ -388,8 +389,8 @@ export const useStoryStore = defineStore('story', {
     // chapter (e.g. a contact's bio). See resolveStoryText above.
     translateStory:
       (state) =>
-      (frText, bucket = state.currentChapterId) =>
-        resolveStoryText(state.project?.i18n, state.locale || DEFAULT_LOCALE, frText, bucket),
+      (sourceText, bucket = state.currentChapterId) =>
+        resolveStoryText(state.project?.i18n, state.locale || DEFAULT_LOCALE, sourceText, bucket),
 
     // a phone contact's displayed name (Messages/Calls — not Pixly, which
     // already uses `pseudo`/socialHandle instead) — resolved through the
@@ -531,7 +532,7 @@ export const useStoryStore = defineStore('story', {
 
     // the Fil only shows posts from contacts the player follows (plus their
     // own) — a stranger's post is still reachable by visiting their profile
-    // directly (e.g. via Découvrir/Recherche), just not pushed into the Fil.
+    // directly (e.g. via Discover/Search), just not pushed into the Feed.
     visibleFeedPosts() {
       return this.feedPosts.filter((p) => p.author === 'me' || this.isFollowing(p.author))
     },
@@ -564,8 +565,8 @@ export const useStoryStore = defineStore('story', {
     // Reacts to an engine-emitted trigger (eventManager.js) by running
     // whichever authored entries in game.events matched it — reuses
     // checkConditions/applyEffects/runThen exactly as any built-in timeline
-    // entry would, per docs/roadmap-modular-apps-events.md §5 ("ne crée pas
-    // un deuxième système narratif"). `game.events[]` shape: { trigger,
+    // entry would, per docs/roadmap-modular-apps-events.md §5 ("does not create
+    // a second narrative system"). `game.events[]` shape: { trigger,
     // match?, requires?, effects?, then? } — `match` is an optional shallow
     // filter on the trigger's payload (see matchEvent.js).
     //
@@ -1298,7 +1299,7 @@ export const useStoryStore = defineStore('story', {
             emoji: entry.emoji || '✨',
             bg: entry.bg || null,
             caption: this.fill(entry.caption) || '',
-            ts: entry.ts || "à l'instant",
+            ts: entry.ts || "just now",
           })
           break
 
@@ -1351,7 +1352,7 @@ export const useStoryStore = defineStore('story', {
             likes: entry.likes ?? Math.floor(Math.random() * 40) + 5,
             comments: entry.comments || [],
             commentsCount: entry.commentsCount ?? (entry.comments || []).length,
-            ts: entry.ts || "à l'instant",
+            ts: entry.ts || "just now",
           })
           break
 
@@ -1366,7 +1367,7 @@ export const useStoryStore = defineStore('story', {
             likes: entry.likes ?? Math.floor(Math.random() * 200) + 10,
             comments: entry.comments || [],
             commentsCount: entry.commentsCount ?? (entry.comments || []).length,
-            ts: entry.ts || "à l'instant",
+            ts: entry.ts || "just now",
           })
           break
 
@@ -1639,7 +1640,7 @@ export const useStoryStore = defineStore('story', {
         id: call.id,
         contact: call.contact,
         type: 'answered',
-        ts: "à l'instant",
+        ts: "just now",
         script: call.script,
       })
       this.dismissNotificationsFor({ app: 'calls', contact: call.contact })
@@ -1654,7 +1655,7 @@ export const useStoryStore = defineStore('story', {
         id: this.pendingCall.id,
         contact: this.pendingCall.contact,
         type: 'missed',
-        ts: "à l'instant",
+        ts: "just now",
         script: [],
       })
       this.dismissNotificationsFor({
@@ -1738,7 +1739,7 @@ export const useStoryStore = defineStore('story', {
     },
 
     // --- social (Instagram-style) actions ----------------------------------
-    // player-authored post from the "Créer" flow — not timeline-driven, so it
+    // player-authored post from the "Create" flow — not timeline-driven, so it
     // isn't gated by `requires`/flags, it's a direct action the player took.
     addOwnPost({ image, caption, filter }) {
       this.feedPosts.unshift({
@@ -1749,7 +1750,7 @@ export const useStoryStore = defineStore('story', {
         imageFilter: filter || null,
         likes: 0,
         comments: [],
-        ts: "à l'instant",
+        ts: "just now",
       })
       this.save()
     },

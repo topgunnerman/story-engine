@@ -1,6 +1,6 @@
 <template>
   <q-btn dense flat round icon="grid_view" size="sm" @click.stop tabindex="-1">
-    <q-tooltip>Choisir une icône</q-tooltip>
+    <q-tooltip>Choose an icon</q-tooltip>
     <q-menu ref="menuRef" anchor="bottom right" self="top right" @show="onShow" @hide="query = ''">
       <div class="icon-picker">
         <q-input
@@ -9,7 +9,7 @@
           clearable
           ref="searchInputRef"
           v-model="query"
-          placeholder="Rechercher une icône…"
+          placeholder="Search icons…"
           class="icon-picker__search"
         >
           <template #prepend>
@@ -30,7 +30,7 @@
               <q-tooltip>{{ ic.n }}</q-tooltip>
             </button>
           </div>
-          <div v-else class="icon-picker__empty">Aucun résultat.</div>
+          <div v-else class="icon-picker__empty">No results.</div>
         </template>
 
         <template v-else>

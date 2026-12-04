@@ -301,7 +301,7 @@ function ensureThen(option) {
 // never gets written to disk (serializeChapter would otherwise persist it
 // as story data). Defaults to "then" (see docs/phase2-plan.md follow-up):
 // that's the section people actually reach for most, and it was easy to
-// miss buried under Condition/Conséquences when everything was stacked.
+// miss buried under Condition/Consequences when everything was stacked.
 const activeTabs = reactive({})
 function tabFor(i) {
   return activeTabs[i] || 'then'

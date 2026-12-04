@@ -17,15 +17,15 @@
 // right order — one missed component silently falls back to the GLOBAL
 // (story) locale instead of erroring, which would be a nasty, easy-to-miss
 // bug across 30+ files. A flat reactive lookup has no such failure mode.
+//
+// English-only: non-English editor dictionaries live under
+// removed-languages/editor-ui/ if they need to be restored.
 import { computed, ref } from 'vue'
 import enUS from './en-US.js'
-import frFR from './fr-FR.js'
-import esES from './es-ES.js'
-import deDE from './de-DE.js'
-import itIT from './it-IT.js'
 
-const MESSAGES = { 'fr-FR': frFR, 'en-US': enUS, 'es-ES': esES, 'de-DE': deDE, 'it-IT': itIT }
+const MESSAGES = { 'en-US': enUS }
 const LOCALE_KEY = 'stories-engine-editor-locale'
+const DEFAULT_EDITOR_LOCALE = 'en-US'
 
 function readStored() {
   try {
@@ -35,7 +35,13 @@ function readStored() {
   }
 }
 
-const editorLocale = ref(readStored() || 'fr-FR')
+function resolveInitialLocale() {
+  const stored = readStored()
+  if (stored && MESSAGES[stored]) return stored
+  return DEFAULT_EDITOR_LOCALE
+}
+
+const editorLocale = ref(resolveInitialLocale())
 
 export function setEditorLocale(code) {
   if (!MESSAGES[code]) return
@@ -49,7 +55,7 @@ export function setEditorLocale(code) {
 }
 
 // Reads a dot-path ('dialog.confirmDelete.title') out of the current
-// locale's dictionary, falling back to fr-FR (the always-complete source
+// locale's dictionary, falling back to en-US (the always-complete source
 // language) if a key is missing in the target locale, then to the raw key
 // itself if it's missing everywhere (so a forgotten translation shows up
 // as a visibly-wrong string during development instead of a blank).
@@ -71,7 +77,8 @@ function interpolate(str, params) {
 }
 
 export function editorT(key, params) {
-  const raw = lookup(MESSAGES[editorLocale.value], key) ?? lookup(MESSAGES['fr-FR'], key) ?? key
+  const raw =
+    lookup(MESSAGES[editorLocale.value], key) ?? lookup(MESSAGES[DEFAULT_EDITOR_LOCALE], key) ?? key
   return interpolate(raw, params)
 }
 
@@ -84,7 +91,8 @@ export function editorT(key, params) {
 // if we have it, otherwise the original authored text", never a visibly
 // broken 'triggers.foo.label' string.
 export function editorTOptional(key, params) {
-  const raw = lookup(MESSAGES[editorLocale.value], key) ?? lookup(MESSAGES['fr-FR'], key)
+  const raw =
+    lookup(MESSAGES[editorLocale.value], key) ?? lookup(MESSAGES[DEFAULT_EDITOR_LOCALE], key)
   return raw === undefined ? null : interpolate(raw, params)
 }
 
@@ -96,7 +104,9 @@ export function editorTOptional(key, params) {
 // silently broke every trigger override (always fell through to null)
 // before this existed.
 export function editorTOptionalPath(keys, params) {
-  const raw = lookupPath(MESSAGES[editorLocale.value], keys) ?? lookupPath(MESSAGES['fr-FR'], keys)
+  const raw =
+    lookupPath(MESSAGES[editorLocale.value], keys) ??
+    lookupPath(MESSAGES[DEFAULT_EDITOR_LOCALE], keys)
   return raw === undefined ? null : interpolate(raw, params)
 }
 

@@ -24,7 +24,7 @@
 //                      already-authored entries, exactly like the 7 built-in
 //                      types already do via appIds.js's ENTRY_TYPE_APP)
 //   icon            — Material icon name, shown in the timeline + add-picker
-//   label           — shown in the "Ajouter une entrée…" dropdown
+//   label           — shown in the "Add an entry…" dropdown
 //   help            — one-line plain-language description above the form
 //   form            — Vue component authoring this entry's fields
 //   defaultEntry(ctx)        — ctx = { firstContactId() } — returns a fresh entry

@@ -102,7 +102,7 @@ function run(scriptPath, args, cwd, extraEnv, onStage) {
     child.on('close', (code) => {
       const output = `${stdout}${stderr}`.slice(-4000)
       if (code === 0) resolve(output)
-      else reject(new Error(`"quasar ${args.join(' ')}" a échoué (code ${code})\n${output}`))
+      else reject(new Error(`"quasar ${args.join(' ')}" a failed (code ${code})\n${output}`))
     })
   })
 }
@@ -200,7 +200,7 @@ async function buildTarget(rootPath, destPath, manifest, target, onStage) {
     const packagedDir = path.join(tmpDir, 'dist', 'electron', 'Packaged')
     if (!fs.existsSync(packagedDir)) {
       throw new Error(
-        'Le build a réussi mais le dossier packagé est introuvable (dist/electron/Packaged).\n' +
+        'The build succeeded but the packaged folder was not found (dist/electron/Packaged).\n' +
           buildOutput,
       )
     }
@@ -265,7 +265,7 @@ function runGradle(gradlewBin, args, cwd, env, onStage) {
     child.on('error', reject)
     child.on('close', (code) => {
       if (code === 0) resolve(output.slice(-4000))
-      else reject(new Error(`"gradlew ${args.join(' ')}" a échoué (code ${code})\n${output.slice(-4000)}`))
+      else reject(new Error(`"gradlew ${args.join(' ')}" a failed (code ${code})\n${output.slice(-4000)}`))
     })
   })
 }
@@ -312,7 +312,7 @@ async function buildAndroidTarget(rootPath, destPath, manifest, toolchainRoot, o
     )
     if (!fs.existsSync(apkPath)) {
       throw new Error(
-        "Le build Gradle a réussi mais l'APK est introuvable (app/build/outputs/apk/release).",
+        "The Gradle build succeeded but the APK was not found (app/build/outputs/apk/release).",
       )
     }
 
@@ -356,8 +356,8 @@ async function buildAll(rootPath, destPath, bumpType, targetIds, onProgress) {
     // it has no use for this and shouldn't be blocked by its absence.
     if (!fs.existsSync(VENDORED_ELECTRON_CACHE)) {
       throw new Error(
-        'Cache Electron introuvable (templates/game-shell/electron-cache). ' +
-          'Lance `pnpm run vendor:game-shell` à la racine de stories-engine avant de packager.',
+        'Electron cache not found (templates/game-shell/electron-cache). ' +
+          'Run `pnpm run vendor:game-shell` at the stories-engine root before packaging.',
       )
     }
   }
@@ -369,7 +369,7 @@ async function buildAll(rootPath, destPath, bumpType, targetIds, onProgress) {
     // last-resort guard against calling it out of order, not the primary
     // UX path.
     throw new Error(
-      "Toolchain Android (JDK/SDK) manquante ou incomplète. Relance l'installation depuis l'étape distribution.",
+      "Android toolchain (JDK/SDK) missing or incomplete. Re-run installation from the distribution step.",
     )
   }
 
@@ -405,7 +405,7 @@ export function registerBuildHandlers(mainWindow) {
   ipcMain.handle('project:buildAll', async (_evt, { rootPath, bumpType, targetIds }) => {
     const result = await dialog.showOpenDialog(mainWindow, {
       properties: ['openDirectory', 'createDirectory'],
-      title: 'Choisir où exporter le jeu',
+      title: 'Choose where to export the game',
     })
     if (result.canceled || !result.filePaths[0]) return null
 

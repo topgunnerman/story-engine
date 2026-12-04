@@ -393,7 +393,7 @@ const followingRows = reactive(
   ),
 )
 
-// Collapsed behind a single "+ Ajouter une condition" row when there's
+// Collapsed behind a single "+ Add a condition" row when there's
 // nothing set yet — RequiresBuilder renders at 3 nesting levels (chapter,
 // every timeline entry, every choice option, see docs/ui-ux-audit.md point
 // 3) and the full intro+2-sections form is ~15 lines of empty boilerplate

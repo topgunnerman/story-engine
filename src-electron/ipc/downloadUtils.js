@@ -13,7 +13,7 @@ import AdmZip from 'adm-zip'
 export async function downloadFile(url, destPath, onProgress) {
   const res = await fetch(url)
   if (!res.ok) {
-    throw new Error(`Téléchargement échoué (${res.status} ${res.statusText}): ${url}`)
+    throw new Error(`Download failed (${res.status} ${res.statusText}): ${url}`)
   }
   const total = Number(res.headers.get('content-length')) || 0
   let received = 0
@@ -36,7 +36,7 @@ export function extractZipFlattenSingleRoot(zipPath, destDir) {
   const entries = fs.readdirSync(tmpExtract)
   if (entries.length !== 1) {
     throw new Error(
-      `Archive inattendue (${entries.length} entrées à la racine, 1 attendue): ${zipPath}`,
+      `Unexpected archive (${entries.length} entries at the root, 1 expected): ${zipPath}`,
     )
   }
 

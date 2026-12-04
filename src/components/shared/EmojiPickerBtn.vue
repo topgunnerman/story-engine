@@ -1,6 +1,6 @@
 <template>
   <q-btn dense flat round icon="mood" size="sm" @click.stop tabindex="-1">
-    <q-tooltip>Insérer un emoji</q-tooltip>
+    <q-tooltip>Insert an emoji</q-tooltip>
     <q-menu ref="menuRef" anchor="bottom right" self="top right" @show="onShow" @hide="query = ''">
       <div class="emoji-picker">
         <q-input
@@ -9,7 +9,7 @@
           clearable
           ref="searchInputRef"
           v-model="query"
-          placeholder="Rechercher un emoji…"
+          placeholder="Search emoji…"
           class="emoji-picker__search"
         >
           <template #prepend>
@@ -21,7 +21,7 @@
           <div v-if="searchResults.length" class="emoji-picker__row emoji-picker__results">
             <button v-for="e in searchResults" :key="e.c" type="button" class="emoji-picker__cell" @click="pick(e.c)">{{ e.c }}</button>
           </div>
-          <div v-else class="emoji-picker__empty">Aucun résultat.</div>
+          <div v-else class="emoji-picker__empty">No results.</div>
         </template>
 
         <template v-else>
@@ -62,7 +62,7 @@ const recent = ref(loadRecentEmoji())
 const query = ref('')
 
 // Accent-insensitive on purpose — a user typing "coeur" should still find
-// keywords written as "cœur"/"coeur" interchangeably without having to
+// keywords written with or without accents interchangeably (e.g. "coeur") without having to
 // guess which spelling emojiList.js used.
 function normalize(s) {
   return s

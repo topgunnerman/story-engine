@@ -80,7 +80,7 @@ export function registerCustomAppHandlers(mainWindow) {
     const sourceFile = `${slugify(id)}.json`
     const dest = path.join(rootPath, 'apps', sourceFile)
     if (fs.existsSync(dest)) {
-      throw new Error(`Une application existe déjà pour cet identifiant : ${sourceFile}`)
+      throw new Error(`An application already exists for this id: ${sourceFile}`)
     }
     fs.mkdirSync(path.dirname(dest), { recursive: true })
     fs.writeFileSync(dest, JSON.stringify(data, null, 2) + '\n', 'utf-8')
@@ -103,11 +103,11 @@ export function registerCustomAppHandlers(mainWindow) {
   // assets actually land.
   ipcMain.handle('project:exportCustomApp', async (_evt, { rootPath, sourceFile }) => {
     const src = path.join(rootPath, 'apps', sourceFile)
-    if (!fs.existsSync(src)) throw new Error('Application introuvable.')
+    if (!fs.existsSync(src)) throw new Error('Application not found.')
     const appData = JSON.parse(fs.readFileSync(src, 'utf-8'))
 
     const result = await dialog.showSaveDialog(mainWindow, {
-      title: "Exporter l'application",
+      title: 'Export the application',
       defaultPath: `${appData.id || 'app'}.zip`,
       filters: [{ name: 'Storie App', extensions: ['zip'] }],
     })
@@ -139,7 +139,7 @@ export function registerCustomAppHandlers(mainWindow) {
   // Block `src` fields are rewritten to match (see rewriteBlockSrcs).
   ipcMain.handle('project:importCustomApp', async (_evt, { rootPath }) => {
     const result = await dialog.showOpenDialog(mainWindow, {
-      title: 'Importer une application',
+      title: 'Import an application',
       properties: ['openFile'],
       filters: [{ name: 'Storie App', extensions: ['zip'] }],
     })
@@ -147,7 +147,7 @@ export function registerCustomAppHandlers(mainWindow) {
 
     const zip = new AdmZip(result.filePaths[0])
     const jsonEntry = zip.getEntry('app.json')
-    if (!jsonEntry) throw new Error('Fichier .zip invalide (app.json manquant).')
+    if (!jsonEntry) throw new Error('Invalid .zip file (app.json missing).')
     const appData = JSON.parse(zip.readAsText(jsonEntry))
 
     const appsDir = path.join(rootPath, 'apps')

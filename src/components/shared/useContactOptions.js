@@ -25,7 +25,7 @@ export function useContactOptions() {
   // where it's meaningful. See docs/ui-design-principles.md.
   const threadOptions = computed(() => [
     ...(story.project?.threads || []).map((t) => ({
-      label: `${t.name} (groupe)`,
+      label: `${t.name} (group)`,
       value: t.id,
       group: true,
     })),
@@ -34,8 +34,8 @@ export function useContactOptions() {
       .map((c) => ({ label: `${c.name} (1:1)`, value: c.id, group: false })),
   ])
 
-  // Identity helpers behind the "pastille" pattern (docs/ui-design-principles.md,
-  // section "Pastille d'identité") — centralized here so every contact/thread
+  // Identity helpers behind the badge/dot pattern (docs/ui-design-principles.md,
+  // section "Identity badge") — centralized here so every contact/thread
   // picker across the editor renders the same dot/fallback instead of each
   // form re-deriving it from `story.getContact` on its own.
   function contactColor(id) {

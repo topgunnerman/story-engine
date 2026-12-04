@@ -62,10 +62,9 @@
           </q-tab>
         </q-tabs>
 
-        <!-- En dessous de TOPBAR_COLLAPSE_WIDTH : icônes serrées + flèches
-             de scroll intégrées de q-tabs illisibles à 10 onglets (retour
-             utilisateur) — remplacées par un bouton hamburger ouvrant un
-             drawer de navigation en icône+libellé complet. -->
+        <!-- Below TOPBAR_COLLAPSE_WIDTH: cramped icons + q-tabs built-in
+             scroll arrows unreadable at 10 tabs (user feedback) — replaced
+             by a hamburger button opening a full icon+label nav drawer. -->
         <q-btn v-else dense flat round icon="menu" class="btn-ghost" @click="navDrawerOpen = true">
           <q-tooltip>{{ t('editorPage.navMenuTooltip') }}</q-tooltip>
         </q-btn>
@@ -97,9 +96,9 @@
 
         <div class="spacer" />
 
-        <!-- En dessous de TOPBAR_COLLAPSE_WIDTH, les actions secondaires se
-             replient dans un seul bouton "more_vert" (voir plus bas) — le
-             markup ci-dessous reste identique à avant, juste conditionné. -->
+        <!-- Below TOPBAR_COLLAPSE_WIDTH, secondary actions fold into a
+             single "more_vert" button (see below) — the markup below stays
+             identical to before, just conditional. -->
         <template v-if="!topbarCompact">
           <q-btn dense flat round icon="search" class="btn-ghost" @click="globalSearchDialogRef?.open()">
             <q-tooltip>{{ t('editorPage.globalSearchTooltip') }}</q-tooltip>
@@ -170,12 +169,11 @@
           <q-tooltip>{{ t('editorPage.moreActionsTooltip') }}</q-tooltip>
         </q-btn>
 
-        <!-- q-dialog position="right", pas un vrai q-drawer — celui-ci
-             exigerait de vivre dans MainLayout.vue (frère de
-             q-page-container à l'intérieur du q-layout partagé par TOUTES
-             les pages), alors que tout l'état affiché ici est propre à
-             cette page. position="right" donne le même glissement latéral
-             plein écran sans toucher au layout partagé. -->
+        <!-- q-dialog position="right", not a real q-drawer — that would
+             have to live in MainLayout.vue (sibling of q-page-container
+             inside the q-layout shared by ALL pages), while all state
+             shown here is page-local. position="right" gives the same
+             full-screen side slide without touching the shared layout. -->
         <q-dialog v-model="topbarDrawerOpen" position="right">
           <q-card class="topbar-drawer">
             <div class="topbar-drawer-header">
@@ -236,8 +234,8 @@
           </q-card>
         </q-dialog>
 
-        <!-- Undo/redo — même règle que Enregistrer juste en dessous :
-             toujours visible, jamais repliée dans le menu compact. -->
+        <!-- Undo/redo — same rule as Save just below: always visible,
+             never folded into the compact menu. -->
         <q-btn dense flat round icon="undo" :disable="!canUndo" @click="undo">
           <q-tooltip>{{ t('editorPage.undoTooltip') }}</q-tooltip>
         </q-btn>
@@ -245,9 +243,8 @@
           <q-tooltip>{{ t('editorPage.redoTooltip') }}</q-tooltip>
         </q-btn>
 
-        <!-- Toujours visible, dans les deux modes, même emplacement à
-             l'extrémité droite — action principale, ne doit jamais se
-             retrouver repliée dans le menu. -->
+        <!-- Always visible, in both modes, same spot at the far right —
+             primary action, must never end up folded into the menu. -->
         <q-btn
           dense
           unelevated
@@ -259,12 +256,11 @@
           @click="save"
         />
 
-        <!-- Réglages (langue éditeur/sauvegarde locale+cloud/changer de
-             projet) — regroupés dans un seul dialogue plutôt que dupliqués
-             entre la barre large et le tiroir compact (voir
-             EditorSettingsDialog.vue). Tout à droite, après Enregistrer —
-             dernier item de la barre, un seul bouton, pas de variante
-             compacte nécessaire. -->
+        <!-- Settings (editor language / local+cloud save / switch
+             project) — grouped in one dialog rather than duplicated
+             between the wide bar and the compact drawer (see
+             EditorSettingsDialog.vue). Far right, after Save — last bar
+             item, one button, no compact variant needed. -->
         <q-btn dense flat round icon="settings" class="btn-ghost" @click="editorSettingsDialogRef?.open()">
           <q-tooltip>{{ t('editorSettings.title') }}</q-tooltip>
         </q-btn>
@@ -283,7 +279,7 @@
       </div>
 
       <div class="panes">
-        <!-- Default state for the Chapitres tab: nothing selected yet =
+        <!-- Default state for the Chapters tab: nothing selected yet =
              full-bleed graph, no form/preview clutter (user feedback: the
              3-pane split made the graph itself unreadably cramped and the
              UI noisy before a chapter is even picked). A separate absolute
@@ -405,11 +401,11 @@
            only their CSS display toggles with focusPreview. A single
            <PhoneShell/> lives outside both, Teleported into whichever
            layout's slot is currently visible: v-if/v-else here would
-           unmount/remount PhoneShell on every "Aperçu seul" toggle (the
+           unmount/remount PhoneShell on every "Preview only" toggle (the
            same bug already fixed once for viewMode tab switches — see the
            note below — this is the other place it still existed). -->
         <div v-show="focusPreview" class="pane preview-pane focus-mode">
-          <!-- The topbar's "Aperçu seul" toggle does the exact same thing,
+          <!-- The topbar's "Preview only" toggle does the exact same thing,
                but it's easy to miss once you're staring at a full-screen
                phone — a small "click to exit" hint right where the eye
                already is doesn't require reading the toolbar first. -->
@@ -693,23 +689,22 @@ const story = useStoryStore()
 const phone = usePhoneStore()
 const chapterTitleInputRef = ref(null)
 
-// Repli des actions secondaires de la toolbar en dessous de cette largeur
-// (voir docs/ topbar plan) — calé sur le contenu réel de la toolbar (~15
-// éléments : nom de projet + 10 onglets + ~10 boutons/toggles), pas sur
-// les breakpoints génériques Quasar (sm=1024 ne colle pas, la fenêtre par
-// défaut de l'app fait déjà 1000×600). Constante à réajuster après un
-// premier essai visuel si besoin.
+// Collapse secondary toolbar actions below this width (see docs/ topbar
+// plan) — sized to the real toolbar content (~15 elements: project name +
+// 10 tabs + ~10 buttons/toggles), not generic Quasar breakpoints (sm=1024
+// doesn't fit; the app's default window is already 1000×600). Constant to
+// re-tune after a first visual pass if needed.
 const $q = useQuasar()
 const TOPBAR_COLLAPSE_WIDTH = 1300
 const topbarCompact = computed(() => $q.screen.width < TOPBAR_COLLAPSE_WIDTH)
 const topbarDrawerOpen = ref(false)
 const navDrawerOpen = ref(false)
 
-// Alimente le drawer de navigation compact — mêmes 10 destinations que la
-// q-tabs pleine largeur, mais avec un libellé COURT (tabEvents/
-// tabInteractions/tabApps sont des phrases-tooltip complètes, trop longues
-// pour une ligne de liste — voir editorPage.navLabel* ci-dessous), pas la
-// description longue utilisée comme tooltip sur les onglets en icône.
+// Feeds the compact navigation drawer — same 10 destinations as the
+// full-width q-tabs, but with a SHORT label (tabEvents/tabInteractions/
+// tabApps are full tooltip phrases, too long for a list row — see
+// editorPage.navLabel* below), not the long description used as tooltip
+// on icon tabs.
 const NAV_TABS = [
   { name: 'chapters', icon: 'auto_stories', labelKey: 'editorPage.tabChapters' },
   { name: 'events', icon: 'sensors', labelKey: 'editorPage.navLabelEvents' },
@@ -753,7 +748,7 @@ if (!story.project) {
 // toggle) rather than introducing routing/tabs, which have no precedent here.
 const viewMode = ref('chapters')
 
-// `null` = nothing selected — the Chapitres tab's default state (full-bleed
+// `null` = nothing selected — the Chapters tab's default state (full-bleed
 // graph, see the `graph-fullscreen` overlay above) unlike every other tab's
 // index ref, which always defaults to row 0.
 const selectedIndex = ref(null)
@@ -879,7 +874,7 @@ function resolveResource(descriptor) {
 // caller can drop the entry instead of navigating nowhere.
 function navigateToResource(descriptor, hint) {
   if (!descriptor) return false
-  // "Aperçu seul" hides the entire editing panel behind the phone preview
+  // "Preview only" hides the entire editing panel behind the phone preview
   // — same fix previewFrom() applies in the opposite direction, needed here
   // so whatever we navigate to is actually visible, not just correctly
   // mutated off-screen.
@@ -969,7 +964,7 @@ const {
 })
 
 // Panes are resizable (drag the splitter handles) and their ratio persists
-// across sessions — "Aperçu seul" hides the chapters/timeline panes
+// across sessions — "Preview only" hides the chapters/timeline panes
 // entirely so the phone can be judged full-size without the forms.
 const focusPreview = ref(false)
 const splitOuter = ref(Number(localStorage.getItem(SPLIT_OUTER_KEY)) || 20)
@@ -1457,10 +1452,10 @@ async function openBuildStepper() {
   background: var(--color-border);
 }
 
-/* Panneau "more_vert" replié (voir topbarCompact) — q-dialog
-   position="right", pas un q-menu : plein confort pour des rangées qui
-   embarquent des composants entiers (EditorLangSwitch/CloudSyncButton),
-   trop à l'étroit dans un dropdown classique. */
+/* Folded "more_vert" panel (see topbarCompact) — q-dialog
+   position="right", not a q-menu: comfortable room for rows that embed
+   whole components (EditorLangSwitch/CloudSyncButton), too cramped in a
+   classic dropdown. */
 .topbar-drawer {
   width: 280px;
   max-width: 85vw;

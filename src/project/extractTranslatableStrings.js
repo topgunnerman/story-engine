@@ -113,7 +113,7 @@ export function addBlockStrings(blocks, set) {
 function addCommonStrings(project, set) {
   for (const contact of project.contacts || []) {
     // Matches story.js's contactName getter, which resolves a contact's
-    // display name (Messages/Appels — not Pixly, which uses `pseudo`
+    // display name (Messages/Calls — not Pixly, which uses `pseudo`
     // instead) through the 'common' bucket too, same as `bio` — a
     // translated name (e.g. "Maman" -> "Mom") was previously never
     // extracted, so it always showed up as a false "unused" orphan.
@@ -173,7 +173,7 @@ function addCommonStrings(project, set) {
 
 // Same French strings as extractTranslatableStrings(project).common, just
 // organized by where each one comes from instead of one flat alphabetical
-// list — the "commun" bucket mixes contact names/bios, group thread names,
+// list — the "common" bucket mixes contact names/bios, group thread names,
 // and every seed sub-type, which becomes unreadable past a few dozen
 // entries with no origin marker at all.
 // Pure module (see file header) — returns a `key` per group instead of a

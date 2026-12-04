@@ -123,7 +123,7 @@ import InteractionPlayer from './interactions/InteractionPlayer.vue'
 import HallucinationPlayer from './HallucinationPlayer.vue'
 import EndScreen from './EndScreen.vue'
 
-// `large` lets a caller (EditorPage.vue's "Aperçu seul" mode) raise the
+// `large` lets a caller (EditorPage.vue's "Preview only" mode) raise the
 // phone-frame's hard size cap — see docs/ui-ux-audit.md point 10: the
 // normal cap is already ~94vw/94vh of the whole window regardless of the
 // surrounding pane, so a caller with more room to give (no docked
@@ -248,7 +248,7 @@ function onSetupDone() {
 watch(
   () => phone.rebootCount,
   () => {
-    // Real shipped-game reboots (Settings' "Réinitialiser le téléphone" /
+    // Real shipped-game reboots (Settings' "Reset phone" /
     // "Changer de sauvegarde") never re-show the gate — the player already
     // cleared it once this launch, and re-carding them on every in-game
     // reset would be obnoxious. The editor's OWN reboots (restartPreview()/
@@ -269,7 +269,7 @@ const ringing = computed(
 
 // Sets --phone-accent on the root of all phone UI so every descendant's CSS
 // can just do var(--phone-accent, #4c8bf5) instead of hardcoding the hex —
-// a project can override the phone's accent color via Réglages > Jeu
+// a project can override the phone's accent color via Settings > Game
 // (game.accentColor, see GameForm.vue) without touching any component.
 // Left unset (not even the fallback) when no override exists, so CSS's own
 // var(..., #4c8bf5) default is the single source of truth for "what the
@@ -279,7 +279,7 @@ const ringing = computed(
 // render drops the frame entirely, see .fill-mobile below).
 // --phone-accent-gradient: the same override, auto-turned into a two-stop
 // gradient (see color.js's own comment) so the boot/wizard/lock/slot-picker/
-// age-gate/réglages screens — which hardcode the engine's own default
+// age-gate/settings screens — which hardcode the engine's own default
 // violet->pink duotone rather than a flat color — can re-theme too, without
 // an author having to pick a second color themselves. Left unset when no
 // override exists, same "CSS's own fallback is the single source of truth
