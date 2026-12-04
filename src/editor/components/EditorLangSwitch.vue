@@ -22,13 +22,7 @@ import { useEditorI18n } from '@/editor/i18n'
 
 const { locale, setLocale } = useEditorI18n()
 
-const OPTIONS = [
-  { label: 'Français', value: 'fr-FR' },
-  { label: 'English', value: 'en-US' },
-  { label: 'Español', value: 'es-ES' },
-  { label: 'Deutsch', value: 'de-DE' },
-  { label: 'Italiano', value: 'it-IT' },
-]
+const OPTIONS = [{ label: 'English', value: 'en-US' }]
 </script>
 
 <style scoped>

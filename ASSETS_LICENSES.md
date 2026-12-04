@@ -1,17 +1,17 @@
-# Licences des assets embarqués
+# Embedded asset licenses
 
-## Sons par défaut (`public/sounds/`)
+## Default sounds (`public/sounds/`)
 
-Les 15 sons d'interface livrés avec le moteur proviennent de [Pixabay](https://pixabay.com),
-sous [Pixabay Content License](https://pixabay.com/service/license-summary/) :
+The 15 UI sounds shipped with the engine come from [Pixabay](https://pixabay.com),
+under the [Pixabay Content License](https://pixabay.com/service/license-summary/):
 
-- Usage commercial autorisé
-- Attribution non obligatoire
-- Seule restriction : ne pas redistribuer un fichier tel quel (sans transformation)
-  en tant qu'asset autonome sur une autre plateforme — ce qui n'est pas le cas ici
-  (sons embarqués comme défauts du moteur, réutilisés dans les jeux exportés).
+- Commercial use allowed
+- Attribution not required
+- Only restriction: do not redistribute a file as-is (without transformation)
+  as a standalone asset on another platform — which is not the case here
+  (sounds embedded as engine defaults, reused in exported games).
 
-Fichiers concernés :
+Files covered:
 
 - `call-accept.mp3`
 - `call-end.mp3`
@@ -29,4 +29,4 @@ Fichiers concernés :
 - `system-notification.mp3`
 - `system-unlock.mp3`
 
-_Dernière vérification : 2026-08-25._
+_Last verified: 2026-08-25._

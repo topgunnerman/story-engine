@@ -42,11 +42,10 @@ Stories Engine has **three separate translation systems** that never affect each
 understanding so you don't go looking for a setting in the wrong place:
 
 1. **The phone's own interface** (boot screen, setup wizard, Settings app, native app labels) —
-   built in, shipped with the engine, already fully translated into 5 languages (French, English,
-   Spanish, German, Italian). You don't do anything for this one; it's just there.
-2. **The editor's own interface** (this app's own menus/labels/tooltips) — a separate setting, in
-   the editor's own Settings, that only changes what *you* see while writing. It has nothing to do
-   with what language your finished story ships in.
+   built in, shipped with the engine, **English only**. You don't do anything for this one; it's
+   just there.
+2. **The editor's own interface** (this app's own menus/labels/tooltips) — also English only. It
+   has nothing to do with what language your finished story's narrative ships in.
 3. **Your story's own narrative content** — everything *you* wrote: chapter text, contact bios,
    custom-app text. This is what the **i18n** tab is for, and it's the one you actually work with
    as an author.
@@ -54,10 +53,9 @@ understanding so you don't go looking for a setting in the wrong place:
 ### How narrative translation works
 
 Whatever language you originally wrote your story in is the **source** — every dictionary entry is
-keyed by that exact source text. Adding a language to your project (limited to the same 5 the
-phone interface already supports — otherwise the menus around your text would stay untranslated for
-players using that language) gives you one dictionary per **bucket**: one per chapter, plus a
-shared "common" bucket for text that isn't tied to one chapter (contact bios, custom-app text).
+keyed by that exact source text. Adding a language to your project gives you one dictionary per
+**bucket**: one per chapter, plus a shared "common" bucket for text that isn't tied to one chapter
+(contact bios, custom-app text). Phone chrome stays English; narrative locales are author content.
 
 The i18n tab's editor per language/bucket gives you:
 

@@ -102,7 +102,7 @@ function confirmReachable(url, timeoutMs) {
       })
       req.on('error', () => {
         if (Date.now() > deadline)
-          reject(new Error("Le serveur de preview s'est arrêté juste après son démarrage."))
+          reject(new Error("The preview server stopped right after starting."))
         else setTimeout(attempt, 300)
       })
       req.on('timeout', () => req.destroy())
@@ -120,7 +120,7 @@ export function registerWebPreviewHandlers() {
     current = session
 
     await assembleShell(tmpDir, rootPath)
-    if (session.aborted) throw new Error('Preview annulée.')
+    if (session.aborted) throw new Error('Preview cancelled.')
 
     const devChild = spawn(
       VENDORED_NODE_BINARY,
@@ -160,7 +160,7 @@ export function registerWebPreviewHandlers() {
           if (Date.now() > deadline) {
             reject(
               new Error(
-                `Le serveur de preview n'a pas démarré à temps.\n\nSortie du serveur :\n${outputTail()}`,
+                `The preview server did not start in time.\n\nServer output:\n${outputTail()}`,
               ),
             )
             return
@@ -183,7 +183,7 @@ export function registerWebPreviewHandlers() {
           devChild.once('exit', (code) => {
             reject(
               new Error(
-                `Le serveur de preview s'est arrêté (code ${code}).\n\nSortie :\n${outputTail()}`,
+                `The preview server stopped (code ${code}).\n\nOutput:\n${outputTail()}`,
               ),
             )
           })
@@ -195,7 +195,7 @@ export function registerWebPreviewHandlers() {
       if (current === session) current = null
       throw err
     }
-    if (session.aborted) throw new Error('Preview annulée.')
+    if (session.aborted) throw new Error('Preview cancelled.')
 
     return { url }
   })

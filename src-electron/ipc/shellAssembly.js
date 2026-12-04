@@ -210,23 +210,23 @@ async function loadGameConfig(rootPath) {
 export async function assembleShell(tmpDir, rootPath) {
   if (!fs.existsSync(VENDORED_NODE_MODULES)) {
     throw new Error(
-      'Dépendances du moteur de jeu introuvables (templates/game-shell/node_modules). ' +
-        'Lance `pnpm run vendor:game-shell` à la racine de stories-engine avant de packager, ' +
-        "ou avant d'utiliser Build/Preview web en développement.",
+      'Game engine dependencies not found (templates/game-shell/node_modules). ' +
+        'Run `pnpm run vendor:game-shell` at the stories-engine root before packaging, ' +
+        "or before using Build/Web preview in development.",
     )
   }
   if (!fs.existsSync(SRC_ELECTRON_NODE_MODULES)) {
     throw new Error(
-      'Dépendances electron/packager introuvables (templates/game-shell/src-electron/node_modules). ' +
-        'Lance `pnpm run vendor:game-shell` à la racine de stories-engine avant de packager, ' +
-        "ou avant d'utiliser Build/Preview web en développement.",
+      'Electron/packager dependencies not found (templates/game-shell/src-electron/node_modules). ' +
+        'Run `pnpm run vendor:game-shell` at the stories-engine root before packaging, ' +
+        "or before using Build/Web preview in development.",
     )
   }
   if (!fs.existsSync(VENDORED_NODE_BINARY)) {
     throw new Error(
-      `Runtime Node.js introuvable (${VENDORED_NODE_BINARY}). ` +
-        'Lance `pnpm run vendor:game-shell` à la racine de stories-engine avant de packager, ' +
-        "ou avant d'utiliser Build/Preview web en développement.",
+      `Node.js runtime not found (${VENDORED_NODE_BINARY}). ` +
+        'Run `pnpm run vendor:game-shell` at the stories-engine root before packaging, ' +
+        "or before using Build/Web preview in development.",
     )
   }
   // mac/linux node-runtime archives are extracted on whatever machine ran

@@ -10,7 +10,7 @@ export default {
   app: 'email',
   icon: 'mail',
   label: 'Email',
-  help: 'Un email reçu — apparaît dans l’app Email. Contrairement aux SMS/DM, l’expéditeur est un email/nom écrits librement, pas un contact du projet.',
+  help: 'A received email — shows up in the Email app. Unlike SMS/DM, the sender is a free-form email/name, not a project contact.',
   form: EmailEntryForm,
 
   defaultEntry() {
@@ -26,7 +26,7 @@ export default {
   // itself instead of a separate per-contact unread map.
   process(entry, { story }) {
     story.customData.emails ??= []
-    const subject = story.fill(entry.subject) || '(sans objet)'
+    const subject = story.fill(entry.subject) || '(no subject)'
     const fromName = story.fill(entry.fromName) || entry.fromEmail || ''
     story.customData.emails.unshift({
       id: entry.id || `email-${Date.now()}-${story.customData.emails.length}`,

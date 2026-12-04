@@ -114,7 +114,7 @@ function collectReferences(project) {
   for (const chapter of project.chapters || []) {
     const label = chapter.title || chapter.id
     ;(chapter.next || []).forEach((link, j) => {
-      walkEffectsRequires(refs, link.requires, undefined, `${label} → flèche ${j + 1}`)
+      walkEffectsRequires(refs, link.requires, undefined, `${label} → arrow ${j + 1}`)
     })
     walkTimeline(chapter.timeline, label)
   }
@@ -131,7 +131,7 @@ function collectReferences(project) {
 
   const seed = project.seed || {}
   for (const [contactId, entries] of Object.entries(seed.messages || {})) {
-    refs.push({ kind: 'contact', id: contactId, label: `seed/messages → ${contactId} (clé)` })
+    refs.push({ kind: 'contact', id: contactId, label: `seed/messages → ${contactId} (key)` })
     ;(entries || []).forEach((e, k) => {
       if (e.from)
         refs.push({
@@ -142,7 +142,7 @@ function collectReferences(project) {
     })
   }
   for (const [threadId, entries] of Object.entries(seed.dms || {})) {
-    refs.push({ kind: 'thread', id: threadId, label: `seed/dms → ${threadId} (clé)` })
+    refs.push({ kind: 'thread', id: threadId, label: `seed/dms → ${threadId} (key)` })
     ;(entries || []).forEach((e, k) => {
       if (e.from)
         refs.push({
@@ -232,7 +232,7 @@ export function validateProject(project) {
     if (!ok) {
       const noun =
         ref.kind === 'contact' ? 'contact' : ref.kind === 'app' ? 'application' : 'thread'
-      errors.push(`${ref.label} → ${noun} introuvable : "${ref.id}"`)
+      errors.push(`${ref.label} → ${noun} not found: "${ref.id}"`)
     }
   }
 
@@ -242,7 +242,7 @@ export function validateProject(project) {
   const entryId = project.manifest?.entryChapterId
   if (entryId && !chapterIds.has(entryId)) {
     errors.push(
-      `project.json → entryChapterId "${entryId}" ne correspond à aucun chapitre — le jeu ne démarrera pas`,
+      `project.json → entryChapterId "${entryId}" does not match any chapter — the game will not start`,
     )
   }
 
@@ -253,7 +253,7 @@ export function validateProject(project) {
     ;(chapter.next || []).forEach((link, j) => {
       if (!chapterIds.has(link.to)) {
         errors.push(
-          `Chapitre "${chapter.title || chapter.id}" → flèche ${j + 1} pointe vers un chapitre introuvable : "${link.to}"`,
+          `Chapter "${chapter.title || chapter.id}" → arrow ${j + 1} points to a chapter not found: "${link.to}"`,
         )
       }
     })
@@ -281,7 +281,7 @@ export function validateProject(project) {
     for (const chapter of chapters) {
       if (!seen.has(chapter.id)) {
         warnings.push(
-          `Chapitre "${chapter.title || chapter.id}" inatteignable depuis le début de l'histoire (aucune flèche n'y mène)`,
+          `Chapter "${chapter.title || chapter.id}" unreachable from the start of the story (no arrow leads there)`,
         )
       }
     }
@@ -302,7 +302,7 @@ export function validateProject(project) {
 
     if (edges.every((link) => hasAnyCondition(link.requires))) {
       warnings.push(
-        `Chapitre "${label}" : toutes les flèches sortantes ont une condition, aucune de secours — si aucune ne passe en jeu, l'histoire s'arrête ici silencieusement`,
+        `Chapter "${label}": every outgoing arrow has a condition, none is a fallback — if none match in play, the story stops here silently`,
       )
     }
 
@@ -310,7 +310,7 @@ export function validateProject(project) {
       for (let k = 0; k < j; k++) {
         if (requiresEqual(link.requires, edges[k].requires)) {
           warnings.push(
-            `Chapitre "${label}" : flèche ${j + 1} a exactement la même condition que la flèche ${k + 1} — ne sera jamais empruntée (la première qui correspond gagne)`,
+            `Chapter "${label}": arrow ${j + 1} has exactly the same condition as arrow ${k + 1} — will never be taken (the first match wins)`,
           )
           break
         }

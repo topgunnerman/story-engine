@@ -25,7 +25,7 @@ export function useContactOptions() {
   // where it's meaningful. See docs/ui-design-principles.md.
   const threadOptions = computed(() => [
     ...(story.project?.threads || []).map((t) => ({
-      label: `${t.name} (groupe)`,
+      label: `${t.name} (group)`,
       value: t.id,
       group: true,
     })),

@@ -54,7 +54,7 @@ function getAdoptiumTarget() {
   const platform = { win32: 'windows', darwin: 'mac', linux: 'linux' }[process.platform]
   const arch = { x64: 'x64', arm64: 'aarch64' }[process.arch]
   if (!platform || !arch) {
-    throw new Error(`Plateforme non supportée pour le JDK: ${process.platform}/${process.arch}`)
+    throw new Error(`Unsupported platform for the JDK: ${process.platform}/${process.arch}`)
   }
   return { platform, arch }
 }
@@ -66,7 +66,7 @@ function getCmdlineToolsPlatformTag() {
   if (process.platform === 'win32') return 'win'
   if (process.platform === 'linux') return 'linux'
   if (process.platform === 'darwin') return process.arch === 'arm64' ? 'mac_arm64' : 'mac_x86_64'
-  throw new Error(`Plateforme non supportée pour le SDK Android: ${process.platform}`)
+  throw new Error(`Unsupported platform for the Android SDK: ${process.platform}`)
 }
 
 export function detectJdk(toolchainRoot) {
@@ -105,7 +105,7 @@ function runCommand(cmd, args, opts) {
     child.on('close', (code) => {
       if (code === 0) resolve(out)
       else
-        reject(new Error(`"${cmd} ${args.join(' ')}" a échoué (code ${code})\n${out.slice(-2000)}`))
+        reject(new Error(`"${cmd} ${args.join(' ')}" a failed (code ${code})\n${out.slice(-2000)}`))
     })
   })
 }
@@ -128,7 +128,7 @@ function acceptLicenses(sdkmanagerBin, sdkDir, env) {
     child.on('error', reject)
     child.on('close', (code) => {
       if (code === 0) resolve(out)
-      else reject(new Error(`Acceptation des licences échouée (code ${code})\n${out.slice(-2000)}`))
+      else reject(new Error(`License acceptance failed (code ${code})\n${out.slice(-2000)}`))
     })
   })
 }

@@ -213,8 +213,8 @@ the other:
 
 | System | Location | Drives | Ships? |
 |---|---|---|---|
-| Shipped-game chrome | `src/i18n/<locale>/index.js` | vue-i18n instance (`src/engine/i18n/instance.js`) — boot screen, setup wizard, settings, native app labels. 5 locales: fr-FR (default), en-US, es-ES, de-DE, it-IT. | Yes |
-| Editor's own UI | `src/editor/i18n/<locale>.js` | The editor's labels/tooltips/dialogs — a **custom flat-lookup** (`editorT()`), not a second vue-i18n instance. Same 5 locales, switched independently in the editor's own settings. | Never |
+| Shipped-game chrome | `src/i18n/en-US/index.js` | vue-i18n instance (`src/engine/i18n/instance.js`) — boot screen, setup wizard, settings, native app labels. **English only** (`en-US` default). Former packs archived under `removed-languages/game-chrome/`. | Yes |
+| Editor's own UI | `src/editor/i18n/en-US.js` | The editor's labels/tooltips/dialogs — a **custom flat-lookup** (`editorT()`), not a second vue-i18n instance. English only; former packs under `removed-languages/editor-ui/`. | Never |
 | A project's narrative content | project's own `i18n/<locale>/<bucket>.js` | `story.translateStory()`/`story.fill()` — the actual chapter text, contact bios, custom-app block text the author wrote. Any locale code the author adds. | Yes (it's project data, not engine code) |
 
 **Why the editor UI isn't a second vue-i18n instance**: vue-i18n's "local scope" composer would
@@ -222,16 +222,16 @@ work, but every single descendant component in the tree has to re-declare
 `useI18n({ useScope: 'local' })` in the right order — miss one and it silently falls back to the
 *global* (story/game) locale instead of erroring, a nasty bug across 30+ files. A flat reactive
 `ref` + dot-path lookup (`src/editor/i18n/index.js`) has no such failure mode: `editorT('dialog.confirmDelete.title')`
-looks up the current editor locale's dictionary, falls back to `fr-FR` (the always-complete
+looks up the current editor locale's dictionary, falls back to `en-US` (the always-complete
 source) if the key is missing, then to the raw key string if it's missing everywhere — a visibly
 wrong string during development beats a blank.
 
-**How narrative translation actually resolves at runtime**: chapters are always *written* in
-French — French is the source-of-truth key, not a locale like the others. `resolveStoryText(i18nDict, locale, frText, bucket)`
-in `story.js` looks up `frText` as a key inside `project.i18n[locale][bucket]`; `bucket` is either
+**How narrative translation actually resolves at runtime**: chapters are keyed by their authored
+source text (English for engine defaults; authors may write in any language). `resolveStoryText(i18nDict, locale, sourceText, bucket)`
+in `story.js` looks up `sourceText` as a key inside `project.i18n[locale][bucket]`; `bucket` is either
 the current chapter's id or `'common'` (contact bios, custom-app block text, anything not tied to
-one chapter). No dictionary, no entry, or an empty stub — falls back to the French source itself,
-so an untranslated project is still fully playable in French. `story.fill(text)` layers `{name}`
+one chapter). No dictionary, no entry, or an empty stub — falls back to the source text itself,
+so an untranslated project is still fully playable in the source language. `story.fill(text)` layers `{name}`
 player-name interpolation on top of the same resolution.
 
 **The `sharedOverrides.js` wrinkle**: some player-facing text is authored inside files that

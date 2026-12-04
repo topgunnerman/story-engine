@@ -3,16 +3,16 @@
     <q-input
       dense
       outlined
-      label="Adresse d'expéditeur"
-      hint="Texte libre, pas un contact du projet — ex: support@mabanque.fr"
-      placeholder="contact@exemple.com"
+      label="Sender address"
+      hint="Free text, not a project contact — e.g. support@mybank.com"
+      placeholder="contact@example.com"
       v-model="entry.fromEmail"
     />
     <q-input
       dense
       outlined
       ref="fromNameInputRef"
-      label="Nom de l'expéditeur"
+      label="Sender name"
       v-model="entry.fromName"
     >
       <template #append>
@@ -21,7 +21,7 @@
         />
       </template>
     </q-input>
-    <q-input dense outlined ref="subjectInputRef" label="Objet" v-model="entry.subject">
+    <q-input dense outlined ref="subjectInputRef" label="Subject" v-model="entry.subject">
       <template #append>
         <EmojiPickerBtn
           @pick="(e) => (entry.subject = insertEmojiAtCaret(subjectInputRef, entry.subject, e))"
@@ -34,7 +34,7 @@
       ref="textInputRef"
       type="textarea"
       autogrow
-      label="Corps du mail"
+      label="Email body"
       v-model="entry.text"
     >
       <template #append>

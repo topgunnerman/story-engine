@@ -178,7 +178,7 @@ export function registerProjectHandlers(mainWindow) {
   ipcMain.handle('project:selectFolder', async () => {
     const result = await dialog.showOpenDialog(mainWindow, {
       properties: ['openDirectory'],
-      title: 'Ouvrir un projet',
+      title: 'Open a project',
     })
     return result.canceled ? null : result.filePaths[0]
   })
@@ -217,7 +217,7 @@ export function registerProjectHandlers(mainWindow) {
     const sourceFile = `${slugify(id)}.js`
     const dest = path.join(rootPath, 'chapters', sourceFile)
     if (fs.existsSync(dest)) {
-      throw new Error(`Un chapitre existe déjà pour ce nom de fichier : ${sourceFile}`)
+      throw new Error(`A chapter already exists for this filename: ${sourceFile}`)
     }
     fs.mkdirSync(path.dirname(dest), { recursive: true })
     fs.writeFileSync(dest, await formatJs(source), 'utf-8')
@@ -242,7 +242,7 @@ export function registerProjectHandlers(mainWindow) {
       const oldDest = path.join(rootPath, 'chapters', oldSourceFile)
       const newDest = path.join(rootPath, 'chapters', newSourceFile)
       if (newDest !== oldDest && fs.existsSync(newDest)) {
-        throw new Error(`Un chapitre existe déjà pour ce nom de fichier : ${newSourceFile}`)
+        throw new Error(`A chapter already exists for this filename: ${newSourceFile}`)
       }
       fs.mkdirSync(path.dirname(newDest), { recursive: true })
       fs.writeFileSync(newDest, await formatJs(source), 'utf-8')
@@ -303,7 +303,7 @@ export function registerProjectHandlers(mainWindow) {
   const SEED_BUCKETS = new Set(['messages', 'dms', 'posts', 'reels', 'photos'])
   ipcMain.handle('project:saveSeedBucket', async (_evt, { rootPath, bucket, source }) => {
     if (!SEED_BUCKETS.has(bucket)) {
-      throw new Error(`Bucket seed inconnu : ${bucket}`)
+      throw new Error(`Unknown seed bucket: ${bucket}`)
     }
     const seedDir = path.join(rootPath, 'seed')
     fs.mkdirSync(seedDir, { recursive: true })
@@ -318,7 +318,7 @@ export function registerProjectHandlers(mainWindow) {
   ipcMain.handle('project:createLocale', async (_evt, { rootPath, locale }) => {
     const trimmed = String(locale).trim()
     if (!trimmed || !/^[A-Za-z0-9_-]+$/.test(trimmed)) {
-      throw new Error('Code de langue invalide (lettres, chiffres, - et _ uniquement).')
+      throw new Error('Invalid language code (letters, digits, - and _ only).')
     }
     const localeDir = path.join(rootPath, 'i18n', trimmed)
     fs.mkdirSync(localeDir, { recursive: true })
@@ -336,7 +336,7 @@ export function registerProjectHandlers(mainWindow) {
   ipcMain.handle('project:deleteLocale', async (_evt, { rootPath, locale }) => {
     const trimmed = String(locale).trim()
     if (!trimmed || !/^[A-Za-z0-9_-]+$/.test(trimmed)) {
-      throw new Error('Code de langue invalide.')
+      throw new Error('Invalid language code.')
     }
     const localeDir = path.join(rootPath, 'i18n', trimmed)
     if (fs.existsSync(localeDir)) fs.rmSync(localeDir, { recursive: true, force: true })
@@ -351,7 +351,7 @@ export function registerProjectHandlers(mainWindow) {
   ipcMain.handle('project:reserveNewFolder', async (_evt, { parentPath, name }) => {
     const rootPath = path.join(parentPath, slugify(name))
     if (fs.existsSync(rootPath)) {
-      throw new Error(`Un dossier existe déjà à cet emplacement : ${slugify(name)}`)
+      throw new Error(`A folder already exists at this location: ${slugify(name)}`)
     }
     fs.mkdirSync(rootPath, { recursive: true })
     return rootPath
@@ -363,7 +363,7 @@ export function registerProjectHandlers(mainWindow) {
   ipcMain.handle('project:selectNewProjectLocation', async () => {
     const result = await dialog.showOpenDialog(mainWindow, {
       properties: ['openDirectory', 'createDirectory'],
-      title: 'Choisir où créer le projet',
+      title: 'Choose where to create the project',
     })
     return result.canceled ? null : result.filePaths[0]
   })
@@ -376,7 +376,7 @@ export function registerProjectHandlers(mainWindow) {
   ipcMain.handle('project:createProject', async (_evt, { parentPath, name }) => {
     const rootPath = path.join(parentPath, slugify(name))
     if (fs.existsSync(rootPath)) {
-      throw new Error(`Le dossier "${slugify(name)}" existe déjà à cet endroit.`)
+      throw new Error(`The folder "${slugify(name)}" already exists at this location.`)
     }
     fs.mkdirSync(path.join(rootPath, 'chapters'), { recursive: true })
     fs.mkdirSync(path.join(rootPath, 'assets'), { recursive: true })
@@ -386,7 +386,7 @@ export function registerProjectHandlers(mainWindow) {
 
     const chapter = {
       id: 'chapter1',
-      title: 'Chapitre 1',
+      title: 'Chapter 1',
       timeline: [],
       next: [],
       position: { x: 0, y: 0 },
@@ -398,7 +398,7 @@ export function registerProjectHandlers(mainWindow) {
     )
     fs.writeFileSync(
       path.join(rootPath, 'contacts.js'),
-      await formatJs(serializeContacts([{ id: 'me', name: 'Moi', color: '#4c8bf5' }])),
+      await formatJs(serializeContacts([{ id: 'me', name: 'Me', color: '#4c8bf5' }])),
       'utf-8',
     )
     fs.writeFileSync(
@@ -423,7 +423,7 @@ export function registerProjectHandlers(mainWindow) {
     fs.mkdirSync(assetsRoot, { recursive: true })
     const isAudio = accept === 'audio'
     const result = await dialog.showOpenDialog(mainWindow, {
-      title: isAudio ? 'Choisir un fichier audio' : 'Choisir une image',
+      title: isAudio ? 'Choose an audio file' : 'Choose an image',
       defaultPath: assetsRoot,
       properties: ['openFile'],
       filters: isAudio
@@ -436,8 +436,8 @@ export function registerProjectHandlers(mainWindow) {
     if (rel.startsWith('..') || path.isAbsolute(rel)) {
       throw new Error(
         isAudio
-          ? "Le fichier choisi doit être à l'intérieur du dossier assets/ du projet."
-          : "L'image choisie doit être à l'intérieur du dossier assets/ du projet.",
+          ? "The chosen file must be inside the project's assets/ folder."
+          : "The chosen image must be inside the project's assets/ folder.",
       )
     }
     return rel.replace(/\\/g, '/')
@@ -459,16 +459,16 @@ export function registerProjectHandlers(mainWindow) {
       accept === 'any'
         ? [
             {
-              name: 'Médias',
+              name: 'Media',
               extensions: ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'mp3', 'wav', 'ogg', 'm4a'],
             },
-            { name: 'Tous les fichiers', extensions: ['*'] },
+            { name: 'All files', extensions: ['*'] },
           ]
         : accept === 'audio'
           ? [{ name: 'Audio', extensions: ['mp3', 'wav', 'ogg', 'm4a'] }]
           : [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'] }]
     const result = await dialog.showOpenDialog(mainWindow, {
-      title: 'Importer un fichier',
+      title: 'Import a file',
       properties: ['openFile'],
       filters,
     })
@@ -529,7 +529,7 @@ export function registerProjectHandlers(mainWindow) {
       const root = path.join(rootPath, assetsRoot)
       const rel = path.normalize(folderPath)
       if (rel.startsWith('..') || path.isAbsolute(rel)) {
-        throw new Error('Chemin de dossier invalide.')
+        throw new Error('Invalid folder path.')
       }
       fs.mkdirSync(path.join(root, rel), { recursive: true })
       return true
@@ -543,7 +543,7 @@ export function registerProjectHandlers(mainWindow) {
     const root = path.join(rootPath, assetsRoot)
     const rel = path.normalize(relPath)
     if (rel.startsWith('..') || path.isAbsolute(rel)) {
-      throw new Error("Chemin d'asset invalide.")
+      throw new Error("Invalid asset path.")
     }
     const target = path.join(root, rel)
     if (fs.existsSync(target)) fs.unlinkSync(target)

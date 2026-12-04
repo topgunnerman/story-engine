@@ -101,16 +101,16 @@ async function rawRcCall(target, method, body) {
   try {
     json = text ? JSON.parse(text) : {}
   } catch {
-    throw new Error(`Réponse rclone invalide pour ${method}: ${text.slice(0, 500)}`)
+    throw new Error(`Invalid rclone response for ${method}: ${text.slice(0, 500)}`)
   }
   if (!res.ok) {
-    throw new Error(json.error || `Appel rclone ${method} échoué (${res.status})`)
+    throw new Error(json.error || `rclone call ${method} failed (${res.status})`)
   }
   return json
 }
 
 async function rcCall(method, body = {}) {
-  if (!daemon) throw new Error('Démon rclone non démarré.')
+  if (!daemon) throw new Error('rclone daemon not started.')
   try {
     return await rawRcCall(daemon, method, body)
   } catch (err) {
@@ -128,7 +128,7 @@ async function rcCall(method, body = {}) {
     if (err instanceof TypeError) {
       daemon = null
       throw new Error(
-        `Le démon rclone ne répond plus (${err.message}) — réessaie, il va redémarrer automatiquement.`,
+        `The rclone daemon stopped responding (${err.message}) — retry; it will restart automatically.`,
       )
     }
     throw err
@@ -145,14 +145,14 @@ async function waitForDaemonReady(target, timeoutMs = 8000) {
       await new Promise((r) => setTimeout(r, 150))
     }
   }
-  throw new Error('Le démon rclone ne répond pas.')
+  throw new Error('The rclone daemon is not responding.')
 }
 
 async function startDaemon() {
   const toolchainRoot = getRcloneToolchainRoot()
   if (!detectRclone(toolchainRoot)) {
     throw new Error(
-      'rclone n’est pas installé — installe-le depuis le panneau Cloud avant de continuer.',
+      'rclone is not installed — install it from the Cloud panel before continuing.',
     )
   }
 
@@ -288,7 +288,7 @@ export function registerCloudSyncHandlers(mainWindow) {
   ipcMain.handle('cloud:connectProvider', async (_evt, { name, providerKey, type, options }) => {
     await ensureDaemonStarted()
     const resolvedType = providerKey ? QUICK_PROVIDERS[providerKey] : type
-    if (!resolvedType) throw new Error('Fournisseur cloud inconnu.')
+    if (!resolvedType) throw new Error('Unknown cloud provider.')
     return rcCall('config/create', { name, type: resolvedType, parameters: options || {} })
   })
 

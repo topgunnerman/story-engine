@@ -5,7 +5,7 @@
 // adding ONE entry here; nothing else needs updating.
 //
 // `app` groups this trigger under one of APP_REGISTRY's ids in the Events
-// tab's "add" menu — `null` means "Commun": cross-app triggers (opening
+// tab's "add" menu — `null` means "Common": cross-app triggers (opening
 // ANY app, staying in ANY app a while) get their own top-level group
 // instead of being repeated under every single app.
 //
@@ -29,76 +29,76 @@ export const TRIGGERS = [
   {
     name: 'app.opened',
     app: null,
-    label: 'Application ouverte',
-    matchFields: [{ key: 'app', label: 'Application', optionsFrom: 'apps' }],
+    label: 'App opened',
+    matchFields: [{ key: 'app', label: 'App', optionsFrom: 'apps' }],
   },
   {
     name: 'app.closed',
     app: null,
-    label: 'Application quittée (délai passé dedans)',
+    label: 'App closed (time spent inside)',
     matchFields: [
-      { key: 'app', label: 'Application', optionsFrom: 'apps' },
-      { key: 'seconds', label: 'Temps minimum (secondes)', numeric: true },
+      { key: 'app', label: 'App', optionsFrom: 'apps' },
+      { key: 'seconds', label: 'Minimum time (seconds)', numeric: true },
     ],
   },
   {
     name: 'photo.viewed',
     app: 'gallery',
-    label: 'Photo consultée',
+    label: 'Photo viewed',
     matchFields: [{ key: 'url', label: 'Photo', optionsFrom: 'photos', combobox: true }],
   },
   {
     name: 'post.liked',
     app: 'social',
-    label: 'Publication likée',
+    label: 'Post liked',
     matchFields: [
-      { key: 'authorId', label: 'Auteur de la publication', optionsFrom: 'contacts' },
-      { key: 'postId', label: 'Publication (id)', optionsFrom: 'posts', combobox: true },
+      { key: 'authorId', label: 'Post author', optionsFrom: 'contacts' },
+      { key: 'postId', label: 'Post (id)', optionsFrom: 'posts', combobox: true },
     ],
   },
   {
     name: 'contact.followed',
     app: 'social',
-    label: 'Contact suivi',
+    label: 'Contact followed',
     matchFields: [{ key: 'contactId', label: 'Contact', optionsFrom: 'contacts' }],
   },
   {
     name: 'profile.opened',
     app: 'social',
-    label: 'Profil ouvert',
+    label: 'Profile opened',
     matchFields: [{ key: 'contactId', label: 'Contact', optionsFrom: 'contacts' }],
   },
   {
     name: 'conversation.opened',
     app: 'messages',
-    label: 'Conversation ouverte',
+    label: 'Conversation opened',
     matchFields: [{ key: 'contactId', label: 'Contact', optionsFrom: 'contacts' }],
   },
   {
     name: 'button.pressed',
     app: null,
-    // 'Commun', pas scopé à un app natif : les boutons n'existent que dans
-    // les apps custom (voir blockKinds.js), un ensemble dynamique par
-    // projet — pas un des 5 ids fixes d'APP_REGISTRY que `app: '<id>'`
-    // suppose partout ailleurs dans ce catalogue. `app` reste un
-    // matchField ici (optionsFrom: 'customApps', pas 'apps') plutôt
-    // qu'une propriété structurelle de l'entrée.
-    label: 'Bouton pressé (app custom)',
+    // 'Common', not scoped to a native app: buttons only exist in custom
+    // apps (see blockKinds.js), a dynamic per-project set — not one of the
+    // 5 fixed APP_REGISTRY ids that `app: '<id>'` assumes elsewhere in
+    // this catalog. `app` stays a matchField here (optionsFrom:
+    // 'customApps', not 'apps') rather than a structural property of the
+    // entry.
+    label: 'Button pressed (custom app)',
     matchFields: [
-      { key: 'app', label: 'Application', optionsFrom: 'customApps' },
-      { key: 'buttonId', label: 'Bouton (id)' },
+      { key: 'app', label: 'App', optionsFrom: 'customApps' },
+      { key: 'buttonId', label: 'Button (id)' },
     ],
   },
   {
     name: 'interaction.won',
     app: null,
-    label: 'Interaction gagnée',
+    label: 'Interaction won',
     matchFields: [{ key: 'interactionId', label: 'Interaction', optionsFrom: 'interactions' }],
   },
   {
     name: 'interaction.lost',
     app: null,
-    label: 'Interaction perdue',
+    label: 'Interaction lost',
     matchFields: [{ key: 'interactionId', label: 'Interaction', optionsFrom: 'interactions' }],
   },
 ]

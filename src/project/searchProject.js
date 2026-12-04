@@ -50,7 +50,7 @@ export function searchProject(project, query) {
       results.push({
         kind: 'chapter',
         label: chapter.title || chapter.id,
-        context: 'Chapitre',
+        context: 'Chapter',
         descriptor: { kind: 'chapter', id: chapter.id },
       })
     }
@@ -76,7 +76,7 @@ export function searchProject(project, query) {
       results.push({
         kind: 'thread',
         label: thread.name || thread.id,
-        context: 'Groupe',
+        context: 'Group',
         descriptor: { kind: 'threads' },
       })
     }
@@ -89,7 +89,7 @@ export function searchProject(project, query) {
       results.push({
         kind: 'app',
         label: app.label || app.id,
-        context: 'App custom',
+        context: 'Custom app',
         descriptor: { kind: 'app', id: app.id },
       })
     }
